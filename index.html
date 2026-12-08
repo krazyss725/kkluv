@@ -7,6 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <style>
     body {
       background-color: #0f1115;
@@ -21,12 +22,12 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- 顶部导航栏 (4个核心页面) -->
+  <!-- 顶部导航栏 -->
   <header class="bg-gray-900/95 border-b border-gray-800 sticky top-0 z-40 backdrop-blur">
     <div class="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between h-16">
       <div class="flex items-center space-x-2">
         <span class="text-xl font-bold tracking-wider text-amber-500">WWII 兵器全鉴</span>
-        <span class="text-xs text-gray-400 hidden sm:inline">| 6国 120款装备 · 3D互动与和平纪念馆</span>
+        <span class="text-xs text-gray-400 hidden sm:inline">| 6国 120款装备 · 3D动态模型与和平纪念馆</span>
       </div>
       <nav class="flex space-x-5 sm:space-x-7 text-sm font-medium">
         <button onclick="switchPage('land')" id="nav-land" class="py-5 tab-active transition">陆战兵器</button>
@@ -41,12 +42,11 @@
   <main id="weapons-page" class="max-w-7xl mx-auto px-4 py-8 flex-1 w-full">
     <div class="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
       <div>
-        <h1 id="page-title" class="text-2xl font-bold text-white">陆战兵器</h1>
+        <h1 id="page-title" class="text-2xl font-bold text-white">陆战兵器 (步枪 / 机枪 / 坦克 / 火炮 / 导弹)</h1>
         <p class="text-xs sm:text-sm text-gray-400 mt-1">
-          当前展示 <span id="weapon-count" class="text-amber-400 font-bold">0</span> 款装备 · 联网可自动加载历史照片 · 轻武器支持 3D 手动拆解
+          当前展示 <span id="weapon-count" class="text-amber-400 font-bold">0</span> 款装备 · 联网自动加载历史照片 · 3D动画实时运行
         </p>
       </div>
-      <!-- 国家筛选 (每国20款) -->
       <div class="flex flex-wrap gap-2" id="country-filters">
         <button onclick="filterCountry('all', this)" class="country-btn px-3 py-1.5 rounded bg-amber-600 text-white text-xs">全部 (120)</button>
         <button onclick="filterCountry('德国', this)" class="country-btn px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-xs">🇩🇪 德国 (20)</button>
@@ -58,7 +58,6 @@
       </div>
     </div>
 
-    <!-- 武器卡片网格 -->
     <div id="weapon-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
   </main>
 
@@ -75,22 +74,32 @@
         前面三页展示了二战六大参战国 120 种精密的杀戮机器，但每一件冰冷武器的背后，都是无数破碎的家庭与逝去的生命。第二次世界大战夺走了超过 7000 万人的生命。我们铭记历史，不是为了延续仇恨，而是为了永远记住：<span class="text-emerald-400 font-semibold">反对战争，热爱和平</span>。
       </p>
 
-      <div class="bg-gray-900/80 border border-gray-700 rounded-xl p-6 max-w-md mx-auto shadow-2xl">
-        <div class="flex items-center justify-between mb-3">
+      <!-- 音乐播放器 (支持同目录自动播放 + 手动直接导入本地音乐) -->
+      <div class="bg-gray-900/80 border border-gray-700 rounded-xl p-6 max-w-lg mx-auto shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
           <div class="text-left">
-            <div class="text-sm font-bold text-white">🎵 Zombie - The Cranberries (小红莓乐队)</div>
-            <div id="audio-status" class="text-xs text-emerald-400 mt-0.5">正在尝试自动播放反战经典曲目...</div>
+            <div id="audio-title" class="text-sm font-bold text-white">🎵 Zombie - The Cranberries (小红莓乐队)</div>
+            <div id="audio-status" class="text-xs text-emerald-400 mt-0.5">等待播放...</div>
           </div>
           <button onclick="toggleMusic()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
             播放 / 暂停
           </button>
         </div>
-        <audio id="peace-audio" loop preload="auto">
+        
+        <audio id="peace-audio" loop preload="auto" controls class="w-full h-9">
           <source src="zombie.mp3" type="audio/mpeg">
         </audio>
-        <p class="text-[11px] text-gray-500 text-left mt-2">
-          * 提示：请将 <code class="text-gray-300">zombie.mp3</code> 放在本 HTML 文件同一文件夹下。从前几页点击切换进入本页时将触发自动播放。
-        </p>
+
+        <div class="pt-2 border-t border-gray-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <span class="text-[11px] text-gray-400 text-left">
+            方法1：将 <code class="text-gray-200">zombie.mp3</code> 放在与本HTML同一文件夹<br>
+            方法2：点击右侧按钮直接选择您电脑里的音乐文件 👇
+          </span>
+          <label class="cursor-pointer px-3 py-2 rounded bg-gray-800 hover:bg-gray-700 border border-emerald-600/50 text-emerald-300 text-xs font-medium whitespace-nowrap transition">
+            📂 选取电脑里的音乐
+            <input type="file" accept="audio/*" class="hidden" onchange="loadLocalMusic(event)">
+          </label>
+        </div>
       </div>
 
       <blockquote class="italic text-gray-400 text-sm pt-4 border-t border-gray-800">
@@ -99,29 +108,34 @@
     </div>
   </section>
 
-  <!-- 武器详情与 3D 拆解互动弹窗 -->
+  <!-- 武器详情与 3D 动态交互弹窗 -->
   <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-6">
     <div class="bg-gray-900 border border-gray-700 rounded-2xl w-full max-w-6xl max-h-[92vh] overflow-hidden flex flex-col lg:flex-row shadow-2xl">
       
-      <!-- 左侧：3D 全景视口与手动拆解控制台 -->
-      <div class="lg:w-3/5 bg-gray-950 relative flex flex-col min-h-[360px] lg:min-h-[600px]">
-        <div class="absolute top-3 left-4 z-10 pointer-events-none">
+      <!-- 左侧：3D 全景视口与动画控制 -->
+      <div class="lg:w-3/5 bg-gray-950 relative flex flex-col min-h-[380px] lg:min-h-[600px]">
+        <div class="absolute top-3 left-4 right-4 z-10 flex flex-wrap justify-between items-center gap-2 pointer-events-none">
           <span class="px-2.5 py-1 rounded bg-black/70 border border-gray-700 text-xs text-amber-400">
-            🖱️ 左键拖动 360° 旋转 · 滚轮缩放 · <span id="click-hint">点击3D零件查看构造</span>
+            🖱️ 左键旋转 · 滚轮缩放 · <span id="click-hint">点击3D零件查看构造</span>
           </span>
+          <!-- 支持用户导入 AI(如Tripo3D) 根据照片生成的真实 .glb 3D模型 -->
+          <label class="pointer-events-auto cursor-pointer px-2.5 py-1 rounded bg-gray-800/90 hover:bg-amber-600 border border-gray-600 text-xs text-white transition">
+            📦 导入照片转制的 .glb 3D模型
+            <input type="file" accept=".glb,.gltf" class="hidden" onchange="loadCustomGLB(event)">
+          </label>
         </div>
         
         <div id="canvas-container" class="flex-1 w-full h-full"></div>
 
-        <!-- 手动拆解控制条 -->
+        <!-- 手动拆解控制条 (仅轻武器显示) -->
         <div id="disassembly-controls" class="bg-gray-900/95 border-t border-gray-800 p-4 flex flex-col sm:flex-row items-center gap-4">
           <div class="flex items-center gap-2 w-full sm:w-auto">
             <span class="text-xs font-bold text-amber-400 whitespace-nowrap">🔧 手动拆解：</span>
-            <input type="range" id="explode-slider" min="0" max="100" value="0" class="w-full sm:w-48 accent-amber-500 cursor-pointer" oninput="onExplodeChange(this.value)">
+            <input type="range" id="explode-slider" min="0" max="100" value="0" class="w-full sm:w-44 accent-amber-500 cursor-pointer" oninput="onExplodeChange(this.value)">
             <span id="explode-pct" class="text-xs text-gray-400 w-9">0%</span>
           </div>
           <div class="flex gap-2">
-            <button onclick="setExplode(100)" class="px-3 py-1 rounded bg-amber-600 hover:bg-amber-500 text-xs text-white font-medium">一键拆解</button>
+            <button onclick="setExplode(100)" class="px-3 py-1 rounded bg-amber-600 hover:bg-amber-500 text-xs text-white font-medium">丝滑拆解</button>
             <button onclick="setExplode(0)" class="px-3 py-1 rounded bg-gray-700 hover:bg-gray-600 text-xs text-white font-medium">还原组装</button>
           </div>
         </div>
@@ -138,21 +152,18 @@
             <button onclick="closeModal()" class="text-gray-400 hover:text-white text-2xl leading-none px-2">&times;</button>
           </div>
 
-          <!-- 详情页真实历史照片框 -->
           <div id="modal-img-wrap" class="w-full h-44 bg-gray-950 rounded-xl overflow-hidden border border-gray-800 flex items-center justify-center relative">
             <img id="modal-img" class="w-full h-full object-contain hidden" alt="武器历史照片">
             <div id="modal-svg-fallback" class="w-full h-full flex items-center justify-center p-4"></div>
           </div>
 
-          <!-- 零件详情提示框 -->
           <div id="part-info-box" class="hidden bg-amber-950/40 border border-amber-600/60 rounded-xl p-3.5">
             <div class="text-xs text-amber-400 font-bold">当前选中构造：<span id="part-name" class="text-white text-sm"></span></div>
             <p id="part-desc" class="text-xs text-gray-300 mt-1 leading-relaxed"></p>
           </div>
 
-          <!-- 零件快速选择列表 -->
           <div id="part-list-wrapper" class="hidden">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">构造零件清单 (点击查看作用)</h3>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">构造零件清单 (点击高亮)</h3>
             <div id="part-buttons" class="flex flex-wrap gap-1.5"></div>
           </div>
 
@@ -211,9 +222,8 @@ const PART_TEMPLATES = {
 };
 
 // ================= 2. 六国 120 款二战武器全数据库 =================
-// 字段简写: id, cat(land/sea/air), c(国家), n(名称), t(类型), m(3D模型类型), pt(拆解模板), d(简介), s(人物事迹), wiki(英文维基词条用于自动拉取真实照片)
 const W = [
-  // ---------- 🇩🇪 德国 (20款) ----------
+  // 德国 (20)
   {id:'de1',cat:'land',c:'德国',n:'Kar98k 毛瑟步枪',t:'栓动步枪',m:'rifle',pt:'rifle',wiki:'Karabiner_98k',d:'二战德军制式主力步枪，7.92mm口径，精度极高，加装瞄准镜后是顶级狙击步枪。',s:'【马特乌斯·海茨瑙尔】：德军头号狙击手在东线使用该枪创下345次确认击杀记录。'},
   {id:'de2',cat:'land',c:'德国',n:'MP 40 冲锋枪',t:'冲锋枪',m:'smg',pt:'smg',wiki:'MP_40',d:'伞兵与机械化步兵标配，折叠金属枪托，城市巷战与近距突击利器。',s:'【奥托·斯科尔兹内】：1943年橡树行动中，率特种部队携MP40突袭大萨索山成功营救墨索里尼。'},
   {id:'de3',cat:'land',c:'德国',n:'StG 44 突击步枪',t:'突击步枪',m:'rifle',pt:'rifle',wiki:'StG_44',d:'世界首款大规模列装的现代突击步枪，使用中间威力弹药，兼顾射程与连发火力。',s:'【雨果·施迈瑟】：主设计师，其导气与模块化思路深刻影响了战后AK-47等现代步枪。'},
@@ -225,7 +235,7 @@ const W = [
   {id:'de9',cat:'land',c:'德国',n:'五号“黑豹”坦克',t:'中型坦克',m:'tank',wiki:'Panther_tank',d:'针对苏军T-34研发，采用倾斜装甲与高初速75mm长炮，被公认为二战综合性能最佳坦克之一。',s:'【恩斯特·巴克曼】：诺曼底战役中驾驶黑豹坦克在“巴克曼角”伏击美军装甲纵队，击毁9辆谢尔曼。'},
   {id:'de10',cat:'land',c:'德国',n:'六号“虎”式坦克',t:'重型坦克',m:'tank',wiki:'Tiger_I',d:'100mm+厚重装甲与恐怖的88mm主炮，远距离点杀盟军坦克的战场梦魇。',s:'【米歇尔·魏特曼】：1944年波卡基村之战单车突入英军纵队，击毁超过20辆英军战车。'},
   {id:'de11',cat:'land',c:'德国',n:'“虎王”重型坦克',t:'重型坦克',m:'tank',wiki:'Tiger_II',d:'二战投入实战的最强重型坦克，正面装甲几乎无法被盟军常规火炮击穿。',s:'【库尔特·克尼斯佩尔】：1945年在东线驾驶虎王坦克创下168辆坦克击毁的最终世界纪录。'},
-  {id:'de12',cat:'land',c:'德国',n:'88mm Flak 36 高射炮',t:'防空/反坦克炮',m:'artillery',wiki:'8.8_cm_Flak_18/36/37/41',d:'原为高射炮，实战中放平直瞄成为二战最致命的反坦克神炮，在2000米外击穿重甲。',s:'【汉斯-乌尔里希·鲁德尔】：隆美尔在北非战斧行动中用88炮伏击英军玛蒂尔达重坦，一战封神。'},
+  {id:'de12',cat:'land',c:'德国',n:'88mm Flak 36 高射炮',t:'防空/反坦克炮',m:'artillery',wiki:'8.8_cm_Flak_18/36/37/41',d:'原为高射炮，实战中放平直瞄成为二战最致命的反坦克神炮，在2000米外击穿重甲。',s:'【隆美尔北非军团】：在北非战斧行动中用88炮伏击英军玛蒂尔达重坦，一战封神。'},
   {id:'de13',cat:'land',c:'德国',n:'V-2 弹道导弹',t:'远程弹道导弹',m:'missile',wiki:'V-2_rocket',d:'人类首款实战超音速弹道导弹，用于远程战略袭击伦敦与安特卫普，当时无法拦截。',s:'【沃纳·冯·布劳恩】：V-2总设计师，战后赴美主导了将人类送上月球的土星五号火箭。'},
   {id:'de14',cat:'sea',c:'德国',n:'俾斯麦号战列舰',t:'战列舰',m:'ship',wiki:'German_battleship_Bismarck',d:'欧洲当时最强大战列舰，装备8门380mm主炮，大西洋破交战的象征。',s:'【冈瑟·吕特晏斯】：率俾斯麦号突入大西洋，在丹麦海峡一举击沉英国骄傲胡德号，随后遭皇家海军围歼。'},
   {id:'de15',cat:'sea',c:'德国',n:'提尔皮茨号战列舰',t:'战列舰',m:'ship',wiki:'German_battleship_Tirpitz',d:'俾斯麦号姊妹舰，长期潜伏挪威峡湾牵制英国大批舰队，被称为“北方孤独女王”。',s:'【丘吉尔】：对提尔皮茨号寝食难安，英军动用袖珍潜艇与兰开斯特轰炸机投掷5吨高脚柜炸弹才将其击沉。'},
@@ -235,7 +245,7 @@ const W = [
   {id:'de19',cat:'air',c:'德国',n:'Ju 87“斯图卡”',t:'俯冲轰炸机',m:'plane',wiki:'Junkers_Ju_87',d:'装有“耶利哥号角”风笛，俯冲时发出撕裂空气的尖啸，精准摧毁坦克与桥梁。',s:'【汉斯·鲁德尔】：驾驶斯图卡摧毁519辆苏军坦克及战列舰马拉号，获德军最高勋章。'},
   {id:'de20',cat:'air',c:'德国',n:'Me 262“飞燕”',t:'喷气式战斗机',m:'plane',wiki:'Messerschmitt_Me_262',d:'人类首款投入实战的喷气式战斗机，速度远超同期螺旋桨飞机，装备4门30mm航炮。',s:'【阿道夫·加兰德】：德军王牌指挥官组建JV44全喷气中队，曾称“驾驶它就像有天使在后面推着飞”。'},
 
-  // ---------- 🇺🇸 美国 (20款) ----------
+  // 美国 (20)
   {id:'us1',cat:'land',c:'美国',n:'M1 加兰德步枪',t:'半自动步枪',m:'rifle',pt:'rifle',wiki:'M1_Garand',d:'二战唯一大规模列装的半自动步枪，8发漏夹打空时发出清脆“叮”声，火力压制优势巨大。',s:'【乔治·巴顿】：五星上将巴顿称其为“有史以来最伟大的战斗工具”。'},
   {id:'us2',cat:'land',c:'美国',n:'M1 卡宾枪',t:'轻型半自动步枪',m:'rifle',pt:'rifle',wiki:'M1_carbine',d:'轻便短小，适合伞兵、军官、炮兵及丛林近战使用，产量高达600多万支。',s:'【奥迪·墨菲】：二战美军授勋最多英雄，曾用M1卡宾枪与机枪在法军森林独退德军一个连。'},
   {id:'us3',cat:'land',c:'美国',n:'汤姆逊 M1A1 冲锋枪',t:'冲锋枪',m:'smg',pt:'smg',wiki:'Thompson_submachine_gun',d:'使用11.43mm大口径手枪弹，近战停止作用极强，城市巷战与太平洋清壕利器。',s:'【温斯特·丘吉尔】：战初英国急缺武器，丘吉尔亲自手持汤姆逊拍照鼓舞民众抗德士气。'},
@@ -257,7 +267,7 @@ const W = [
   {id:'us19',cat:'air',c:'美国',n:'B-29“超级堡垒”',t:'战略重型轰炸机',m:'bomber',wiki:'Boeing_B-29_Superfortress',d:'二战技术最先进战略轰炸机，对日本本土实施大规模燃烧弹轰炸并投放了原子弹。',s:'【保罗·蒂贝茨】：驾驶名为“埃诺拉·盖伊”的B-29在广岛投下人类首枚实战原子弹“小男孩”。'},
   {id:'us20',cat:'air',c:'美国',n:'SBD“无畏”俯冲轰炸机',t:'舰载俯冲轰炸机',m:'plane',wiki:'Douglas_SBD_Dauntless',d:'太平洋战争初期决定胜负的功臣，在中途岛海战5分钟内改变太平洋历史。',s:'【理查德·贝斯特】：中途岛海战中率3架SBD俯冲投弹，一举命中并重创日军赤城号航母。'},
 
-  // ---------- 🇷🇺 苏联 (20款) ----------
+  // 苏联 (20)
   {id:'ru1',cat:'land',c:'苏联',n:'莫辛-纳甘 M1891/30',t:'栓动步枪',m:'rifle',pt:'rifle',wiki:'Mosin–Nagant',d:'结构极其简单耐严寒，产量数千万支，既是红军主力步枪也是二战最著名狙击步枪之一。',s:'【瓦西里·扎伊采夫】：斯大林格勒战役期间使用带PU瞄准镜的莫辛-纳甘击毙225名德军（含11名狙击手）。'},
   {id:'ru2',cat:'land',c:'苏联',n:'SVT-40 半自动步枪',t:'半自动步枪',m:'rifle',pt:'rifle',wiki:'SVT-40',d:'火力高于栓动步枪，深受苏联海军步兵与精锐女狙击手喜爱。',s:'【柳德米拉·帕夫利琴科】：二战最著名女狙击手，使用SVT-40等步枪在塞瓦斯托波尔击毙309名德军。'},
   {id:'ru3',cat:'land',c:'苏联',n:'PPSh-41 波波沙冲锋枪',t:'冲锋枪',m:'smg',pt:'smg',wiki:'PPSh-41',d:'标志性的71发大弹鼓与极高射速，斯大林格勒等残酷城市巷战中最令德军恐惧的近战武器。',s:'【格奥尔基·什帕金】：设计出极易冲压量产的PPSh-41，战时共生产了超过600万支。'},
@@ -279,9 +289,9 @@ const W = [
   {id:'ru19',cat:'air',c:'苏联',n:'Pe-2 俯冲轰炸机',t:'战术轰炸机',m:'bomber',wiki:'Petlyakov_Pe-2',d:'高速双发俯冲轰炸机，机动性堪比战斗机，东线红军前线战术轰炸主力。',s:'【玛丽娜·拉斯科娃】：苏联著名女飞行员，组建全女性Pe-2轰炸机团驰骋斯大林格勒战场。'},
   {id:'ru20',cat:'air',c:'苏联',n:'Tu-2 轰炸机',t:'中型轰炸机',m:'bomber',wiki:'Tupolev_Tu-2',d:'由图波列夫在狱中设计局完成的优秀双发轰炸机，载弹量大且极难被拦截。',s:'【安德烈·图波列夫】：苏联航空巨匠，因设计Tu-2的卓越贡献重获自由并成为国宝级大师。'},
 
-  // ---------- 🇬🇧 英国 (20款) ----------
-  {id:'uk1',cat:'land',c:'英国',n:'李-恩菲尔德 No.4 步枪',t:'栓动步枪',m:'rifle',pt:'rifle',wiki:'Lee–Enfield',d:'10发大容量弹匣与极顺滑的枪机，训练有素的英军射手能打出“疯狂一分钟”15-30发的惊人射速。',s:'【托马斯·普里查德】：在诺曼底与北非战场上，英联邦步兵凭借李-恩菲尔德的高射速多次击退德军冲锋。'},
-  {id:'uk2',cat:'land',c:'英国',n:'司登 (Sten) 冲锋枪',t:'冲锋枪',m:'smg',pt:'smg',wiki:'Sten',d:'结构简陋到极致的“铁管冲锋枪”，造价仅几美元，大量空投给欧洲敌后游击队与英军伞兵。',s:'【类人猿行动特工】：1942年捷克特工在布拉格刺杀纳粹高官海德里希时使用的正是司登冲锋枪（虽当时卡壳）。'},
+  // 英国 (20)
+  {id:'uk1',cat:'land',c:'英国',n:'李-恩菲尔德 No.4 步枪',t:'栓动步枪',m:'rifle',pt:'rifle',wiki:'Lee–Enfield',d:'10发大容量弹匣与极顺滑的枪机，训练有素的英军射手能打出“疯狂一分钟”15-30发的惊人射速。',s:'【英联邦步兵】：在诺曼底与北非战场上，凭借李-恩菲尔德的高射速多次击退德军冲锋。'},
+  {id:'uk2',cat:'land',c:'英国',n:'司登 (Sten) 冲锋枪',t:'冲锋枪',m:'smg',pt:'smg',wiki:'Sten',d:'结构简陋到极致的“铁管冲锋枪”，造价仅几美元，大量空投给欧洲敌后游击队与英军伞兵。',s:'【类人猿行动特工】：1942年捷克特工在布拉格刺杀纳粹高官海德里希时使用的正是司登冲锋枪。'},
   {id:'uk3',cat:'land',c:'英国',n:'布伦 (Bren) 轻机枪',t:'轻机枪',m:'mg',pt:'mg',wiki:'Bren_light_machine_gun',d:'脱胎于捷克ZB-26，上方插弹匣，精度极高、故障率极低，公认为二战最佳轻机枪之一。',s:'【约翰·弗罗斯特】：阿纳姆空降作战中，英军伞兵依托布伦轻机枪死守大桥四天三夜。'},
   {id:'uk4',cat:'land',c:'英国',n:'维克斯水冷重机枪',t:'重机枪',m:'mg',pt:'mg',wiki:'Vickers_machine_gun',d:'一战延续至二战的耐用传奇，只要有水冷，能连续射击数十万发子弹而不损坏。',s:'【第1约克郡团】：曾创下10挺维克斯机枪连续12小时发射100万发子弹无一故障的惊人记录。'},
   {id:'uk5',cat:'land',c:'英国',n:'PIAT 反坦克发射器',t:'反坦克武器',m:'rocket',pt:'rocket',wiki:'PIAT',d:'利用强力弹簧而非火箭推进抛射破甲弹，无尾焰，特别适合在狭窄房屋内隐蔽伏击坦克。',s:'【罗伯特·凯恩】：阿纳姆战役中用PIAT近距离击毁德军突击炮，身负重伤仍坚持战斗荣获维多利亚十字勋章。'},
@@ -295,13 +305,13 @@ const W = [
   {id:'uk13',cat:'sea',c:'英国',n:'部族级驱逐舰',t:'驱逐舰',m:'ship',wiki:'Tribal-class_destroyer_(1936)',d:'火力凶猛的大型驱逐舰，专职北大西洋护航、反潜与夜战拦截德军水面舰艇。',s:'【菲利普·维安】：指挥哥萨克人号部族级驱逐舰在挪威峡湾强行登船解救300名被德军俘虏的英军海员。'},
   {id:'uk14',cat:'sea',c:'英国',n:'花级护卫舰',t:'反潜护卫舰',m:'ship',wiki:'Flower-class_corvette',d:'民船图纸改建的简易反潜小舰，在狂风巨浪的北大西洋忍受非人颠簸，护送商船对抗U艇狼群。',s:'【大西洋护航舰队】：花级护卫舰以微弱体格护航上万艘商船，彻底扭转了大西洋海战局势。'},
   {id:'uk15',cat:'air',c:'英国',n:'“喷火”战斗机',t:'制空战斗机',m:'plane',wiki:'Supermarine_Spitfire',d:'优雅的椭圆机翼与卓越机动性，是不列颠空战拯救英国、贯穿二战的英国空军灵魂。',s:'【道格拉斯·巴德】：传奇无腿王牌飞行员，装上假肢驾驶喷火与飓风战机累计击落22架敌机。'},
-  {id:'uk16',cat:'air',c:'英国',n:'“飓风”战斗机',t:'战斗机',m:'plane',wiki:'Hawker_Hurricane',d:'结构坚固易于维修，不列颠空战中数量最多，承担了击落大多数德军轰炸机的重任。',s:'【詹姆斯·尼科尔森】：战机中弹起火全身烧伤仍坚持击落一架德军Bf 110才跳伞，获战斗机司令部唯一维多利亚十字勋章。'},
+  {id:'uk16',cat:'air',c:'英国',n:'“飓风”战斗机',t:'战斗机',m:'plane',wiki:'Hawker_Hurricane',d:'结构坚固易于维修，不列颠空战中数量最多，承担了击落大多数德军轰炸机的重任。',s:'【詹姆斯·尼科尔森】：战机中弹起火全身烧伤仍坚持击落一架德军Bf 110才跳伞，获维多利亚十字勋章。'},
   {id:'uk17',cat:'air',c:'英国',n:'“蚊”式多功能轰炸机',t:'全木质高速飞机',m:'plane',wiki:'De_Havilland_Mosquito',d:'几乎全由胶合板制造，速度快到德军战斗机追不上，可执行侦察、夜战与精准低空轰炸。',s:'【杰里科行动】：1944年英军蚊式机超低空精准炸毁法国亚眠监狱围墙，成功营救数百名抵抗战士。'},
   {id:'uk18',cat:'air',c:'英国',n:'“兰开斯特”轰炸机',t:'重型轰炸机',m:'bomber',wiki:'Avro_Lancaster',d:'皇家空军夜间战略轰炸核心，巨大弹舱可挂载5吨甚至10吨“大满贯”地震炸弹。',s:'【盖伊·吉布森】：率领第617“炸坝者”中队驾驶兰开斯特投放“跳弹”，成功炸毁德国鲁尔区大坝。'},
   {id:'uk19',cat:'air',c:'英国',n:'“剑鱼”鱼雷轰炸机',t:'双翼鱼雷机',m:'plane',wiki:'Fairey_Swordfish',d:'看似过时的双翼帆布飞机，却因极低的失速与可靠性能创造了二战海空战史上最传奇的战果。',s:'【尤金·埃斯蒙德】：剑鱼飞行员投下鱼雷打坏德国俾斯麦号战列舰舵机，使其原地打转最终被击沉。'},
   {id:'uk20',cat:'air',c:'英国',n:'“台风”战斗轰炸机',t:'对地攻击机',m:'plane',wiki:'Hawker_Typhoon',d:'诺曼底登陆后携带8枚60磅火箭弹低空巡猎，成为德军装甲部队与军列的空中死神。',s:'【第2战术航空军】：在法莱斯口袋战役中出动台风机群，彻底摧毁了数百辆逃窜的德军坦克与车辆。'},
 
-  // ---------- 🇯🇵 日本 (20款) ----------
+  // 日本 (20)
   {id:'jp1',cat:'land',c:'日本',n:'三八式步枪 (三八大盖)',t:'栓动步枪',m:'rifle',pt:'rifle',wiki:'Type_38_rifle',d:'6.5mm口径，枪身修长、后坐力极小、精度高且配装长刺刀强调白刃格斗。',s:'【有坂成章】：三八式设计者，该枪贯穿日本侵华及太平洋战争全过程。'},
   {id:'jp2',cat:'land',c:'日本',n:'九九式步枪',t:'栓动步枪',m:'rifle',pt:'rifle',wiki:'Type_99_rifle',d:'为弥补三八式6.5mm杀伤力不足而换装7.7mm大口径，部分配备折叠单脚架与对空表尺。',s:'【硫磺岛日军守备队】：在硫磺岛坑道中依托九九式步枪对登陆美军造成重大伤亡。'},
   {id:'jp3',cat:'land',c:'日本',n:'百式冲锋枪',t:'冲锋枪',m:'smg',pt:'smg',wiki:'Type_100_submachine_gun',d:'日本在二战中唯一正式量产的冲锋枪，采用8mm南部弹，产量极少主要配发海军伞兵。',s:'【巨港空降奇袭】：1942年日军陆军挺进部队携带百式冲锋枪伞降占领荷属东印度油田。'},
@@ -323,7 +333,7 @@ const W = [
   {id:'jp19',cat:'air',c:'日本',n:'九七式舰攻 (B5N)',t:'舰载鱼雷轰炸机',m:'plane',wiki:'Nakajima_B5N',d:'偷袭珍珠港击沉美军战列舰列阵的核心主力，珊瑚海与中途岛海战中重创美军航母。',s:'【渊田美津雄】：驾驶九七式舰攻领衔偷袭珍珠港，发出著名的“虎！虎！虎！”奇袭成功电报。'},
   {id:'jp20',cat:'air',c:'日本',n:'一式陆攻 (G4M)',t:'双发远程轰炸机',m:'bomber',wiki:'Mitsubishi_G4M',d:'航程惊人但油箱无自封防护极易起火，被美军戏称为“飞行打火机”。',s:'【山本五十六】：1943年4月联合舰队司令山本五十六乘一式陆攻巡视前线，遭美军P-38拦截击毙。'},
 
-  // ---------- 🇨🇳 中国 (20款) ----------
+  // 中国 (20)
   {id:'cn1',cat:'land',c:'中国',n:'汉阳造八八式步枪',t:'栓动步枪',m:'rifle',pt:'rifle',wiki:'Hanyang_88',d:'清末汉阳兵工厂仿德国M1888步枪，抗战初期国军与敌后抗日武装最普及的主力步枪。',s:'【平型关八路军】：115师官兵大量手持汉阳造在乔沟伏击日军坂垣师团辎重部队，大获全胜。'},
   {id:'cn2',cat:'land',c:'中国',n:'中正式步枪',t:'制式栓动步枪',m:'rifle',pt:'rifle',wiki:'Chiang_Kai-shek_rifle',d:'国民政府以德国毛瑟标准型24式为蓝本定型的7.92mm制式步枪，短小精悍适合中国人体格。',s:'【淞沪会战中央军】：87、88师等德械整编师手持中正式步枪在上海四行仓库与巷战中血战日军。'},
   {id:'cn3',cat:'land',c:'中国',n:'毛瑟 C96 驳壳枪',t:'冲锋手枪',m:'pistol',pt:'pistol',wiki:'Mauser_C96',d:'配装木质枪盒可抵肩连发，在缺乏冲锋枪的旧中国战场成为夜袭、敢死队与警卫最爱神器。',s:'【台儿庄敢死队】：抗战将士腰插20响快慢机驳壳枪、背负大刀，夜间摸入日军阵地近身肉搏。'},
@@ -346,7 +356,7 @@ const W = [
   {id:'cn20',cat:'air',c:'中国',n:'B-25“米切尔”轰炸机',t:'中型轰炸机',m:'bomber',wiki:'North_American_B-25_Mitchell',d:'中美空军混合团主力轰炸机，重创日军长江运输船队、桥梁与机场后勤线。',s:'【1943年奇袭新竹机场】：中美混合团B-25超低空奔袭台湾日军新竹机场，一举炸毁地面42架日机。'}
 ];
 
-// ================= 3. 矢量兜底图标 (断网/无图时显示) =================
+// ================= 3. 矢量兜底图标 =================
 function getSVG(m) {
   const shapes = {
     rifle: '<path d="M5 42 L25 42 L32 35 L95 35 L95 31 L30 31 L25 36 L5 38 Z" fill="#9ca3af"/><rect x="38" y="35" width="12" height="8" fill="#6b7280"/>',
@@ -390,7 +400,7 @@ function loadWikiPhoto(wikiTitle, imgEl, fallbackEl) {
     }).catch(() => {});
 }
 
-// ================= 5. 页面切换、筛选与列表渲染 =================
+// ================= 5. 页面切换、筛选与本地音乐加载 =================
 let currentPage = 'land';
 let currentCountry = 'all';
 let currentWeapon = null;
@@ -412,9 +422,9 @@ function switchPage(page) {
     document.getElementById('weapons-page').classList.add('hidden');
     document.getElementById('peace-page').classList.remove('hidden');
     audio.play().then(() => {
-      document.getElementById('audio-status').innerText = '▶ 正在播放：The Cranberries - Zombie';
+      document.getElementById('audio-status').innerText = '▶ 正在播放反战歌曲';
     }).catch(() => {
-      document.getElementById('audio-status').innerText = '⚠️ 未检测到本地 zombie.mp3 或被拦截，请手动点击播放';
+      document.getElementById('audio-status').innerText = '⚠️ 未检测到同目录 zombie.mp3，可点击下方按钮直接选取您的音乐';
     });
   } else {
     document.getElementById('peace-page').classList.add('hidden');
@@ -429,12 +439,24 @@ function switchPage(page) {
 function toggleMusic() {
   const audio = document.getElementById('peace-audio');
   if (audio.paused) {
-    audio.play().catch(() => alert('请先在同目录下放入 zombie.mp3 音频文件！'));
-    document.getElementById('audio-status').innerText = '▶ 正在播放：The Cranberries - Zombie';
+    audio.play().then(() => {
+      document.getElementById('audio-status').innerText = '▶ 正在播放';
+    }).catch(() => alert('未找到同目录下的 zombie.mp3，请点击右下角“选取电脑里的音乐”直接导入您的MP3！'));
   } else {
     audio.pause();
     document.getElementById('audio-status').innerText = '⏸ 已暂停';
   }
+}
+
+function loadLocalMusic(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const audio = document.getElementById('peace-audio');
+  audio.src = URL.createObjectURL(file);
+  document.getElementById('audio-title').innerText = '🎵 ' + file.name;
+  audio.play().then(() => {
+    document.getElementById('audio-status').innerText = '▶ 正在播放您选择的本地音乐';
+  });
 }
 
 function filterCountry(c, btnEl) {
@@ -454,12 +476,11 @@ function renderGrid() {
   grid.innerHTML = list.map(w => `
     <div onclick="openModal('${w.id}')" class="bg-gray-900 border border-gray-800 hover:border-amber-500/70 rounded-xl overflow-hidden cursor-pointer transition group flex flex-col justify-between">
       <div>
-        <!-- 图片区域 (先显示SVG，联网自动替换真实历史照片) -->
         <div class="h-36 bg-gray-950 flex items-center justify-center relative overflow-hidden border-b border-gray-800">
           <img id="img-${w.id}" class="w-full h-full object-cover hidden group-hover:scale-105 transition duration-300" alt="${w.n}">
           <div id="svg-${w.id}" class="flex items-center justify-center">${getSVG(w.m)}</div>
           <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/70 text-[11px] text-gray-200 border border-gray-700">${w.c}</span>
-          <span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-black/70 text-[11px] ${w.pt ? 'text-amber-400' : 'text-sky-400'}">${w.pt ? '🔧 可拆解' : '🔄 3D全景'}</span>
+          <span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-black/70 text-[11px] ${w.pt ? 'text-amber-400' : 'text-sky-400'}">${w.pt ? '🔧 可拆解' : '🔄 3D动画'}</span>
         </div>
         <div class="p-4">
           <h3 class="text-base font-bold text-white group-hover:text-amber-400 transition truncate">${w.n}</h3>
@@ -468,12 +489,11 @@ function renderGrid() {
         </div>
       </div>
       <div class="px-4 py-2.5 bg-gray-950/50 border-t border-gray-800/80 text-[11px] text-amber-500 font-medium flex items-center justify-between">
-        <span>点击查看3D模型与事迹</span><span>→</span>
+        <span>点击查看3D动画与事迹</span><span>→</span>
       </div>
     </div>
   `).join('') || '<p class="text-gray-500 col-span-4 py-12 text-center">该分类下暂无装备</p>';
 
-  // 触发异步照片加载
   list.forEach(w => {
     const imgEl = document.getElementById(`img-${w.id}`);
     const svgEl = document.getElementById(`svg-${w.id}`);
@@ -481,12 +501,15 @@ function renderGrid() {
   });
 }
 
-// ================= 6. Three.js 3D 渲染与手动拆解引擎 =================
+// ================= 6. Three.js 高级 3D 动画引擎与 GLB 加载器 =================
 let scene, camera, renderer, controls, weaponGroup;
 let threeInitialized = false;
 let partMeshes = [];
+let animNodes = { propellers: [], turrets: [], radars: [], thruster: null };
+let targetExplode = 0, currentExplode = 0;
 let raycaster = new THREE.Raycaster();
 let mouse = new THREE.Vector2();
+let clock = new THREE.Clock();
 
 function initThree() {
   const container = document.getElementById('canvas-container');
@@ -495,28 +518,64 @@ function initThree() {
     scene.background = new THREE.Color(0x090b10);
 
     camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
-    camera.position.set(4, 2.5, 5);
+    camera.position.set(4.2, 2.6, 5.2);
 
     renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.shadowMap.enabled = true;
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
     controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
-    const dirLight = new THREE.DirectionalLight(0xffeedd, 1);
-    dirLight.position.set(5, 8, 5);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+    const dirLight = new THREE.DirectionalLight(0xffeedd, 1.1);
+    dirLight.position.set(6, 10, 6);
     scene.add(dirLight);
-    const grid = new THREE.GridHelper(10, 10, 0x333333, 0x1a1a1a);
-    grid.position.y = -1.5;
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.4);
+    rimLight.position.set(-6, 4, -6);
+    scene.add(rimLight);
+
+    const grid = new THREE.GridHelper(12, 16, 0x333333, 0x1a1a1a);
+    grid.position.y = -1.6;
     scene.add(grid);
 
     renderer.domElement.addEventListener('pointerdown', onCanvasClick);
 
     function animate() {
       requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // 1. 轻武器平滑缓动拆解动画
+      if (Math.abs(targetExplode - currentExplode) > 0.001) {
+        currentExplode += (targetExplode - currentExplode) * 0.1;
+        updatePartPositions(currentExplode);
+      }
+
+      // 2. 飞机螺旋桨高速旋转 + 巡航俯仰摇摆
+      animNodes.propellers.forEach(p => { p.rotation.x += 0.35; });
+      if (weaponGroup && currentWeapon) {
+        if (currentWeapon.m === 'plane' || currentWeapon.m === 'bomber') {
+          weaponGroup.position.y = Math.sin(t * 2) * 0.12;
+          weaponGroup.rotation.x = Math.sin(t * 1.4) * 0.06;
+        } else if (currentWeapon.m === 'ship' || currentWeapon.m === 'carrier' || currentWeapon.m === 'sub') {
+          // 海军舰艇/潜艇波浪起伏动画
+          weaponGroup.position.y = Math.sin(t * 1.3) * 0.09;
+          weaponGroup.rotation.z = Math.sin(t * 0.9) * 0.025;
+        } else if (currentWeapon.m === 'missile') {
+          weaponGroup.position.y = Math.sin(t * 3) * 0.06;
+          if (animNodes.thruster) {
+            const s = 1 + Math.sin(t * 25) * 0.2;
+            animNodes.thruster.scale.set(s, s, s);
+          }
+        }
+      }
+
+      // 3. 坦克/军舰炮塔巡逻转动 + 雷达旋转
+      animNodes.turrets.forEach(tur => { tur.rotation.y = Math.sin(t * 0.7) * 0.45; });
+      animNodes.radars.forEach(rad => { rad.rotation.y += 0.05; });
+
       controls.update();
       renderer.render(scene, camera);
     }
@@ -534,23 +593,25 @@ function buildDemoModel(w) {
   if (weaponGroup) scene.remove(weaponGroup);
   weaponGroup = new THREE.Group();
   partMeshes = [];
+  animNodes = { propellers: [], turrets: [], radars: [], thruster: null };
 
-  const addPart = (id, geo, color, pos, rotZ) => {
-    const mat = new THREE.MeshStandardMaterial({ color, metalness: 0.4, roughness: 0.5 });
+  const addPart = (id, geo, color, pos, rotZ, parentGroup) => {
+    const mat = new THREE.MeshStandardMaterial({ color, metalness: 0.45, roughness: 0.45 });
     const mesh = new THREE.Mesh(geo, mat);
     mesh.position.set(pos[0], pos[1], pos[2]);
     if (rotZ) mesh.rotation.z = rotZ;
     mesh.userData = { id: id, basePos: new THREE.Vector3(pos[0], pos[1], pos[2]), origColor: color };
-    weaponGroup.add(mesh);
-    if (w.pt) partMeshes.push(mesh);
+    (parentGroup || weaponGroup).add(mesh);
+    if (w.pt && !parentGroup) partMeshes.push(mesh);
+    return mesh;
   };
 
   if (w.m === 'rifle' || w.m === 'smg' || w.m === 'mg') {
-    addPart('stock', new THREE.BoxGeometry(2.6, 0.4, 0.32), 0x6b3e26, [-0.5, -0.1, 0], 0);
-    addPart('barrel', new THREE.CylinderGeometry(0.08, 0.1, 3.0, 16), 0x4b5563, [1.0, 0.2, 0], Math.PI / 2);
-    addPart('bolt', new THREE.BoxGeometry(0.7, 0.22, 0.25), 0x9ca3af, [-0.2, 0.25, 0], 0);
-    addPart('magazine', new THREE.BoxGeometry(0.45, 0.55, 0.22), 0x374151, [0.1, -0.45, 0], 0);
-    addPart('sight', new THREE.CylinderGeometry(0.08, 0.08, 0.8, 12), 0x1f2937, [-0.1, 0.55, 0], Math.PI / 2);
+    addPart('stock', new THREE.BoxGeometry(2.7, 0.42, 0.32), 0x6b3e26, [-0.55, -0.12, 0], 0);
+    addPart('barrel', new THREE.CylinderGeometry(0.07, 0.1, 3.1, 16), 0x4b5563, [1.05, 0.2, 0], Math.PI / 2);
+    addPart('bolt', new THREE.BoxGeometry(0.75, 0.22, 0.26), 0x9ca3af, [-0.2, 0.25, 0], 0);
+    addPart('magazine', new THREE.BoxGeometry(0.45, 0.6, 0.22), 0x374151, [0.1, -0.45, 0], 0);
+    addPart('sight', new THREE.CylinderGeometry(0.08, 0.08, 0.9, 12), 0x1f2937, [-0.1, 0.55, 0], Math.PI / 2);
   } else if (w.m === 'pistol') {
     addPart('stock', new THREE.BoxGeometry(0.55, 1.1, 0.25), 0x5c3a21, [-0.4, -0.45, 0], -0.2);
     addPart('barrel', new THREE.CylinderGeometry(0.08, 0.08, 1.4, 16), 0x4b5563, [0.3, 0.15, 0], Math.PI / 2);
@@ -559,40 +620,118 @@ function buildDemoModel(w) {
     addPart('sight', new THREE.BoxGeometry(0.2, 0.12, 0.15), 0x1f2937, [-0.4, 0.4, 0], 0);
   } else if (w.m === 'rocket') {
     addPart('barrel', new THREE.CylinderGeometry(0.18, 0.18, 3.4, 16), 0x4b5320, [0, 0, 0], Math.PI / 2);
-    addPart('magazine', new THREE.ConeGeometry(0.26, 0.8, 16), 0x991b1b, [2.0, 0, 0], -Math.PI / 2);
+    addPart('magazine', new THREE.ConeGeometry(0.26, 0.85, 16), 0x991b1b, [2.0, 0, 0], -Math.PI / 2);
     addPart('bolt', new THREE.BoxGeometry(0.4, 0.45, 0.2), 0x374151, [-0.3, -0.3, 0], 0);
     addPart('sight', new THREE.BoxGeometry(0.2, 0.35, 0.1), 0x1f2937, [0.5, 0.3, 0.2], 0);
   } else if (w.m === 'tank') {
-    addPart('t1', new THREE.BoxGeometry(3.2, 0.8, 2.0), 0x4b5320, [0, 0, 0], 0);
-    addPart('t2', new THREE.CylinderGeometry(0.8, 0.9, 0.6, 8), 0x555d2b, [0, 0.7, 0], 0);
-    addPart('t3', new THREE.CylinderGeometry(0.1, 0.12, 2.6, 12), 0x333333, [1.6, 0.7, 0], Math.PI / 2);
+    // 车体 + 左右履带 + 负重轮 + 可转动炮塔
+    addPart('hull', new THREE.BoxGeometry(3.4, 0.75, 1.9), 0x4b5320, [0, 0, 0], 0);
+    addPart('trackL', new THREE.BoxGeometry(3.6, 0.55, 0.42), 0x1f2937, [0, -0.25, 1.05], 0);
+    addPart('trackR', new THREE.BoxGeometry(3.6, 0.55, 0.42), 0x1f2937, [0, -0.25, -1.05], 0);
+    const turretGrp = new THREE.Group();
+    turretGrp.position.set(0, 0.68, 0);
+    addPart('turretBody', new THREE.CylinderGeometry(0.78, 0.92, 0.62, 8), 0x555d2b, [0, 0, 0], 0, turretGrp);
+    addPart('gun', new THREE.CylinderGeometry(0.09, 0.12, 2.7, 12), 0x374151, [1.6, 0.05, 0], Math.PI / 2, turretGrp);
+    addPart('cupola', new THREE.CylinderGeometry(0.25, 0.25, 0.22, 12), 0x4b5320, [-0.3, 0.35, 0.2], 0, turretGrp);
+    weaponGroup.add(turretGrp);
+    animNodes.turrets.push(turretGrp);
   } else if (w.m === 'artillery') {
     addPart('a1', new THREE.CylinderGeometry(0.1, 0.15, 3.2, 12), 0x4b5563, [0.5, 0.3, 0], Math.PI / 2.4);
-    addPart('a2', new THREE.CylinderGeometry(0.6, 0.6, 0.2, 16), 0x1f2937, [0, -0.4, 0.7], 0);
-    addPart('a3', new THREE.CylinderGeometry(0.6, 0.6, 0.2, 16), 0x1f2937, [0, -0.4, -0.7], 0);
+    addPart('shield', new THREE.BoxGeometry(0.1, 1.0, 1.3), 0x4b5320, [0.2, 0.2, 0], 0.2);
+    addPart('w1', new THREE.CylinderGeometry(0.55, 0.55, 0.18, 16), 0x1f2937, [0, -0.4, 0.75], Math.PI / 2);
+    addPart('w2', new THREE.CylinderGeometry(0.55, 0.55, 0.18, 16), 0x1f2937, [0, -0.4, -0.75], Math.PI / 2);
   } else if (w.m === 'plane' || w.m === 'bomber') {
-    const scale = w.m === 'bomber' ? 1.3 : 1.0;
-    addPart('p1', new THREE.CylinderGeometry(0.25 * scale, 0.15, 3.8 * scale, 12), 0x6b7280, [0, 0, 0], Math.PI / 2);
-    addPart('p2', new THREE.BoxGeometry(0.95 * scale, 0.08, 4.4 * scale), 0x4b5563, [0, 0, 0], 0);
-    addPart('p3', new THREE.BoxGeometry(0.5, 0.7, 0.08), 0x4b5563, [-1.7 * scale, 0.35, 0], 0);
+    const s = w.m === 'bomber' ? 1.25 : 1.0;
+    addPart('body', new THREE.CylinderGeometry(0.26 * s, 0.15, 3.8 * s, 14), 0x6b7280, [0, 0, 0], Math.PI / 2);
+    addPart('cockpit', new THREE.SphereGeometry(0.24 * s, 12, 12), 0x38bdf8, [0.3, 0.22 * s, 0], 0);
+    addPart('wing', new THREE.BoxGeometry(0.95 * s, 0.07, 4.4 * s), 0x4b5563, [0.2, -0.05, 0], 0);
+    addPart('tailV', new THREE.BoxGeometry(0.55, 0.75, 0.07), 0x4b5563, [-1.75 * s, 0.35, 0], 0);
+    addPart('tailH', new THREE.BoxGeometry(0.4, 0.06, 1.4), 0x4b5563, [-1.75 * s, 0.05, 0], 0);
+    // 旋转螺旋桨组件
+    const makeProp = (px, py, pz) => {
+      const pGrp = new THREE.Group();
+      pGrp.position.set(px, py, pz);
+      addPart('blade1', new THREE.BoxGeometry(0.05, 1.15, 0.12), 0x111827, [0, 0, 0], 0, pGrp);
+      addPart('blade2', new THREE.BoxGeometry(0.05, 0.12, 1.15), 0x111827, [0, 0, 0], 0, pGrp);
+      weaponGroup.add(pGrp);
+      animNodes.propellers.push(pGrp);
+    };
+    if (w.m === 'bomber') {
+      makeProp(0.7, -0.05, 1.1);
+      makeProp(0.7, -0.05, -1.1);
+    } else {
+      makeProp(1.95, 0, 0);
+    }
   } else if (w.m === 'carrier') {
-    addPart('c1', new THREE.BoxGeometry(4.8, 0.5, 1.3), 0x334155, [0, -0.2, 0], 0);
-    addPart('c2', new THREE.BoxGeometry(5.0, 0.12, 1.5), 0x475569, [0, 0.1, 0], 0);
-    addPart('c3', new THREE.BoxGeometry(0.7, 0.65, 0.35), 0x64748b, [0.3, 0.45, 0.45], 0);
-  } else if (w.m === 'sub' || w.m === 'ship') {
-    addPart('s1', new THREE.CylinderGeometry(0.45, 0.35, 4.8, 16), 0x334155, [0, 0, 0], Math.PI / 2);
-    addPart('s2', new THREE.BoxGeometry(1.1, 0.65, 0.45), 0x475569, [0.2, 0.55, 0], 0);
+    addPart('c1', new THREE.BoxGeometry(5.0, 0.55, 1.3), 0x334155, [0, -0.25, 0], 0);
+    addPart('c2', new THREE.BoxGeometry(5.3, 0.12, 1.65), 0x475569, [0, 0.1, 0], 0);
+    addPart('c3', new THREE.BoxGeometry(0.85, 0.75, 0.35), 0x64748b, [0.3, 0.5, 0.5], 0);
+    const radar = addPart('rad', new THREE.BoxGeometry(0.45, 0.15, 0.06), 0x38bdf8, [0.3, 1.0, 0.5], 0);
+    animNodes.radars.push(radar);
+  } else if (w.m === 'ship') {
+    addPart('s1', new THREE.CylinderGeometry(0.45, 0.35, 5.2, 16), 0x334155, [0, -0.1, 0], Math.PI / 2);
+    addPart('s2', new THREE.BoxGeometry(1.4, 0.75, 0.55), 0x475569, [0, 0.5, 0], 0);
+    const radar = addPart('rad', new THREE.BoxGeometry(0.5, 0.15, 0.06), 0x38bdf8, [0, 1.05, 0], 0);
+    animNodes.radars.push(radar);
+    // 舰首可转动主炮塔
+    const tur = new THREE.Group();
+    tur.position.set(1.4, 0.38, 0);
+    addPart('tb', new THREE.BoxGeometry(0.5, 0.25, 0.4), 0x64748b, [0, 0, 0], 0, tur);
+    addPart('tg', new THREE.CylinderGeometry(0.05, 0.05, 0.9, 8), 0x94a3b8, [0.5, 0.05, 0], Math.PI / 2, tur);
+    weaponGroup.add(tur);
+    animNodes.turrets.push(tur);
+  } else if (w.m === 'sub') {
+    addPart('s1', new THREE.CylinderGeometry(0.42, 0.32, 4.9, 16), 0x1e293b, [0, 0, 0], Math.PI / 2);
+    addPart('s2', new THREE.BoxGeometry(0.95, 0.65, 0.3), 0x334155, [0.2, 0.5, 0], 0);
+    addPart('peri', new THREE.CylinderGeometry(0.03, 0.03, 0.6, 8), 0x94a3b8, [0.3, 0.9, 0], 0);
+    const prop = new THREE.Group();
+    prop.position.set(-2.5, 0, 0);
+    addPart('sb1', new THREE.BoxGeometry(0.05, 0.6, 0.1), 0xd97706, [0, 0, 0], 0, prop);
+    addPart('sb2', new THREE.BoxGeometry(0.05, 0.1, 0.6), 0xd97706, [0, 0, 0], 0, prop);
+    weaponGroup.add(prop);
+    animNodes.propellers.push(prop);
   } else if (w.m === 'missile') {
-    addPart('m1', new THREE.CylinderGeometry(0.3, 0.35, 3.4, 16), 0xd1d5db, [0, -0.2, 0], 0);
-    addPart('m2', new THREE.ConeGeometry(0.3, 1.0, 16), 0x111827, [0, 2.0, 0], 0);
+    addPart('m1', new THREE.CylinderGeometry(0.32, 0.36, 3.4, 16), 0xd1d5db, [0, -0.1, 0], 0);
+    addPart('m2', new THREE.ConeGeometry(0.32, 1.0, 16), 0x111827, [0, 2.1, 0], 0);
+    addPart('fin1', new THREE.BoxGeometry(1.2, 0.7, 0.06), 0x374151, [0, -1.4, 0], 0);
+    addPart('fin2', new THREE.BoxGeometry(0.06, 0.7, 1.2), 0x374151, [0, -1.4, 0], 0);
+    const flameMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.9, 12), flameMat);
+    flame.rotation.x = Math.PI;
+    flame.position.set(0, -2.2, 0);
+    weaponGroup.add(flame);
+    animNodes.thruster = flame;
   }
   scene.add(weaponGroup);
 }
 
-function onExplodeChange(val) {
-  document.getElementById('explode-pct').innerText = val + '%';
+// 加载用户本地 .glb 真实 3D 模型 (如通过 Tripo3D 从照片转制的模型)
+function loadCustomGLB(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const loader = new THREE.GLTFLoader();
+  const url = URL.createObjectURL(file);
+  loader.load(url, function(gltf) {
+    if (weaponGroup) scene.remove(weaponGroup);
+    weaponGroup = gltf.scene;
+    // 自动缩放居中
+    const box = new THREE.Box3().setFromObject(weaponGroup);
+    const size = box.getSize(new THREE.Vector3());
+    const maxDim = Math.max(size.x, size.y, size.z) || 1;
+    const scale = 3.5 / maxDim;
+    weaponGroup.scale.set(scale, scale, scale);
+    const center = box.getCenter(new THREE.Vector3());
+    weaponGroup.position.sub(center.multiplyScalar(scale));
+    scene.add(weaponGroup);
+    animNodes = { propellers: [], turrets: [], radars: [], thruster: null };
+    partMeshes = [];
+  }, undefined, function() {
+    alert('GLB 模型解析失败，请确认文件格式为标准 .glb / .gltf');
+  });
+}
+
+function updatePartPositions(t) {
   if (!currentWeapon || !currentWeapon.pt) return;
-  const t = val / 100;
   const partsDef = PART_TEMPLATES[currentWeapon.pt];
   partMeshes.forEach(mesh => {
     const pDef = partsDef.find(p => p.id === mesh.userData.id);
@@ -606,13 +745,18 @@ function onExplodeChange(val) {
   });
 }
 
+function onExplodeChange(val) {
+  document.getElementById('explode-pct').innerText = val + '%';
+  targetExplode = val / 100;
+}
+
 function setExplode(val) {
   document.getElementById('explode-slider').value = val;
   onExplodeChange(val);
 }
 
 function onCanvasClick(e) {
-  if (!currentWeapon || !currentWeapon.pt) return;
+  if (!currentWeapon || !currentWeapon.pt || partMeshes.length === 0) return;
   const rect = renderer.domElement.getBoundingClientRect();
   mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
   mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -644,7 +788,6 @@ function openModal(id) {
   document.getElementById('modal-story').innerText = currentWeapon.s;
   document.getElementById('part-info-box').classList.add('hidden');
 
-  // 弹窗图片展示
   const mImg = document.getElementById('modal-img');
   const mSvg = document.getElementById('modal-svg-fallback');
   mImg.classList.add('hidden');
@@ -666,13 +809,17 @@ function openModal(id) {
   } else {
     disCtrl.classList.add('hidden');
     partListWrap.classList.add('hidden');
-    document.getElementById('click-hint').innerText = '大型装备全景展示模式';
+    document.getElementById('click-hint').innerText = '3D实时动态展示模式';
   }
+
+  targetExplode = 0;
+  currentExplode = 0;
+  document.getElementById('explode-slider').value = 0;
+  document.getElementById('explode-pct').innerText = '0%';
 
   setTimeout(() => {
     initThree();
     buildDemoModel(currentWeapon);
-    setExplode(0);
   }, 50);
 }
 
