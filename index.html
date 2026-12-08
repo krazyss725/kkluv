@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>二战兵器博物馆与和平纪念馆</title>
+  <title>二战兵器博物馆 (120款全图鉴) 与和平纪念馆</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -22,13 +22,13 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- 顶部导航栏 (4个核心页面) -->
-  <header class="bg-gray-900/90 border-b border-gray-800 sticky top-0 z-40 backdrop-blur">
+  <header class="bg-gray-900/95 border-b border-gray-800 sticky top-0 z-40 backdrop-blur">
     <div class="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between h-16">
       <div class="flex items-center space-x-2">
-        <span class="text-xl font-bold tracking-wider text-amber-500">WWII 兵器图鉴</span>
-        <span class="text-xs text-gray-400 hidden sm:inline">| 历史与和平纪念馆</span>
+        <span class="text-xl font-bold tracking-wider text-amber-500">WWII 兵器全鉴</span>
+        <span class="text-xs text-gray-400 hidden sm:inline">| 6国 120款装备 · 3D互动与和平纪念馆</span>
       </div>
-      <nav class="flex space-x-6 text-sm font-medium">
+      <nav class="flex space-x-5 sm:space-x-7 text-sm font-medium">
         <button onclick="switchPage('land')" id="nav-land" class="py-5 tab-active transition">陆战兵器</button>
         <button onclick="switchPage('sea')" id="nav-sea" class="py-5 text-gray-400 hover:text-white transition">海战巨兽</button>
         <button onclick="switchPage('air')" id="nav-air" class="py-5 text-gray-400 hover:text-white transition">空中雄鹰</button>
@@ -39,23 +39,27 @@
 
   <!-- 主内容区：海陆空武器列表页 -->
   <main id="weapons-page" class="max-w-7xl mx-auto px-4 py-8 flex-1 w-full">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
       <div>
-        <h1 id="page-title" class="text-2xl font-bold text-white">陆战兵器 (步枪 / 坦克 / 导弹)</h1>
-        <p class="text-sm text-gray-400 mt-1">点击任意装备进入 3D 全景交互界面；单兵轻武器支持手动拆解构造。</p>
+        <h1 id="page-title" class="text-2xl font-bold text-white">陆战兵器</h1>
+        <p class="text-xs sm:text-sm text-gray-400 mt-1">
+          当前展示 <span id="weapon-count" class="text-amber-400 font-bold">0</span> 款装备 · 联网可自动加载历史照片 · 轻武器支持 3D 手动拆解
+        </p>
       </div>
-      <!-- 国家筛选 -->
+      <!-- 国家筛选 (每国20款) -->
       <div class="flex flex-wrap gap-2" id="country-filters">
-        <button onclick="filterCountry('all', this)" class="country-btn px-3 py-1.5 rounded bg-amber-600 text-white text-xs">全部国家</button>
-        <button onclick="filterCountry('德国', this)" class="country-btn px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-xs">🇩🇪 德国</button>
-        <button onclick="filterCountry('美国', this)" class="country-btn px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-xs">🇺🇸 美国</button>
-        <button onclick="filterCountry('英国', this)" class="country-btn px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-xs">🇬🇧 英国</button>
-        <button onclick="filterCountry('日本', this)" class="country-btn px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-xs">🇯🇵 日本</button>
+        <button onclick="filterCountry('all', this)" class="country-btn px-3 py-1.5 rounded bg-amber-600 text-white text-xs">全部 (120)</button>
+        <button onclick="filterCountry('德国', this)" class="country-btn px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-xs">🇩🇪 德国 (20)</button>
+        <button onclick="filterCountry('美国', this)" class="country-btn px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-xs">🇺🇸 美国 (20)</button>
+        <button onclick="filterCountry('苏联', this)" class="country-btn px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-xs">🇷🇺 苏联 (20)</button>
+        <button onclick="filterCountry('英国', this)" class="country-btn px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-xs">🇬🇧 英国 (20)</button>
+        <button onclick="filterCountry('日本', this)" class="country-btn px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-xs">🇯🇵 日本 (20)</button>
+        <button onclick="filterCountry('中国', this)" class="country-btn px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-xs">🇨🇳 中国 (20)</button>
       </div>
     </div>
 
     <!-- 武器卡片网格 -->
-    <div id="weapon-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    <div id="weapon-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
   </main>
 
   <!-- 第四页：反对战争 · 我爱和平 -->
@@ -68,17 +72,16 @@
         铭记钢铁与硝烟，只为守护永远的和平
       </h1>
       <p class="text-gray-300 leading-relaxed text-lg">
-        前面三页展示了人类工业史上最精密的杀戮机器，但每一件冰冷武器的背后，都是无数破碎的家庭与逝去的生命。第二次世界大战造成了超过 7000 万人死亡。我们研究战争史，不是为了歌颂暴力，而是为了提醒世人：<span class="text-emerald-400 font-semibold">反对战争，热爱和平</span>。
+        前面三页展示了二战六大参战国 120 种精密的杀戮机器，但每一件冰冷武器的背后，都是无数破碎的家庭与逝去的生命。第二次世界大战夺走了超过 7000 万人的生命。我们铭记历史，不是为了延续仇恨，而是为了永远记住：<span class="text-emerald-400 font-semibold">反对战争，热爱和平</span>。
       </p>
 
-      <!-- 音乐播放器 (小红莓 Zombie) -->
       <div class="bg-gray-900/80 border border-gray-700 rounded-xl p-6 max-w-md mx-auto shadow-2xl">
         <div class="flex items-center justify-between mb-3">
           <div class="text-left">
             <div class="text-sm font-bold text-white">🎵 Zombie - The Cranberries (小红莓乐队)</div>
             <div id="audio-status" class="text-xs text-emerald-400 mt-0.5">正在尝试自动播放反战经典曲目...</div>
           </div>
-          <button onclick="toggleMusic()" id="play-btn" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+          <button onclick="toggleMusic()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
             播放 / 暂停
           </button>
         </div>
@@ -86,7 +89,7 @@
           <source src="zombie.mp3" type="audio/mpeg">
         </audio>
         <p class="text-[11px] text-gray-500 text-left mt-2">
-          * 提示：请将下载好的 <code class="text-gray-300">zombie.mp3</code> 放在本 HTML 文件同一文件夹下。从其他页面点击进入本页时将触发自动播放。
+          * 提示：请将 <code class="text-gray-300">zombie.mp3</code> 放在本 HTML 文件同一文件夹下。从前几页点击切换进入本页时将触发自动播放。
         </p>
       </div>
 
@@ -101,16 +104,16 @@
     <div class="bg-gray-900 border border-gray-700 rounded-2xl w-full max-w-6xl max-h-[92vh] overflow-hidden flex flex-col lg:flex-row shadow-2xl">
       
       <!-- 左侧：3D 全景视口与手动拆解控制台 -->
-      <div class="lg:w-3/5 bg-gray-950 relative flex flex-col min-h-[380px] lg:min-h-[600px]">
+      <div class="lg:w-3/5 bg-gray-950 relative flex flex-col min-h-[360px] lg:min-h-[600px]">
         <div class="absolute top-3 left-4 z-10 pointer-events-none">
-          <span class="px-2.5 py-1 rounded bg-black/60 border border-gray-700 text-xs text-amber-400">
+          <span class="px-2.5 py-1 rounded bg-black/70 border border-gray-700 text-xs text-amber-400">
             🖱️ 左键拖动 360° 旋转 · 滚轮缩放 · <span id="click-hint">点击3D零件查看构造</span>
           </span>
         </div>
         
         <div id="canvas-container" class="flex-1 w-full h-full"></div>
 
-        <!-- 手动拆解控制条 (仅轻武器显示) -->
+        <!-- 手动拆解控制条 -->
         <div id="disassembly-controls" class="bg-gray-900/95 border-t border-gray-800 p-4 flex flex-col sm:flex-row items-center gap-4">
           <div class="flex items-center gap-2 w-full sm:w-auto">
             <span class="text-xs font-bold text-amber-400 whitespace-nowrap">🔧 手动拆解：</span>
@@ -124,15 +127,21 @@
         </div>
       </div>
 
-      <!-- 右侧：武器介绍、零件说明与人物事迹 -->
+      <!-- 右侧：真实照片、武器介绍、零件说明与人物事迹 -->
       <div class="lg:w-2/5 p-6 overflow-y-auto flex flex-col justify-between bg-gray-900">
-        <div class="space-y-5">
+        <div class="space-y-4">
           <div class="flex justify-between items-start">
             <div>
               <span id="modal-badge" class="text-xs px-2 py-0.5 rounded bg-amber-900/50 text-amber-300 border border-amber-700/50"></span>
-              <h2 id="modal-title" class="text-2xl font-bold text-white mt-2"></h2>
+              <h2 id="modal-title" class="text-2xl font-bold text-white mt-1.5"></h2>
             </div>
             <button onclick="closeModal()" class="text-gray-400 hover:text-white text-2xl leading-none px-2">&times;</button>
+          </div>
+
+          <!-- 详情页真实历史照片框 -->
+          <div id="modal-img-wrap" class="w-full h-44 bg-gray-950 rounded-xl overflow-hidden border border-gray-800 flex items-center justify-center relative">
+            <img id="modal-img" class="w-full h-full object-contain hidden" alt="武器历史照片">
+            <div id="modal-svg-fallback" class="w-full h-full flex items-center justify-center p-4"></div>
           </div>
 
           <!-- 零件详情提示框 -->
@@ -163,83 +172,229 @@
   </div>
 
 <script>
-// ================= 1. 武器数据库 =================
-const WEAPONS = [
-  {
-    id: 'kar98k', category: 'land', country: '德国', name: 'Kar98k 毛瑟步枪', type: '单兵栓动步枪',
-    canDisassemble: true, modelType: 'rifle',
-    desc: '二战德军最核心的制式步枪（7.92×57mm），精度极高、结构坚固，加装瞄准镜后也是德军最主力狙击步枪。',
-    story: '【马特乌斯·海茨瑙尔】：德军头号狙击手在东线使用配装6倍瞄准镜的 Kar98k，创下了 345 次确认击杀记录，最远有效狙击距离达 1100 米。',
-    parts: [
-      { id: 'stock', name: '木质枪托 (Stock)', desc: '承载所有金属部件，吸收后坐力，确保射手在严寒与泥泞中稳定握持抵肩射击。', explodeOffset: [0, -0.8, 0] },
-      { id: 'barrel', name: '线膛枪管 (Barrel)', desc: '内部刻有4条右旋膛线，赋予7.92mm弹头高速旋转，保证极高的中远距离弹道稳定性。', explodeOffset: [1.4, 0.3, 0] },
-      { id: 'bolt', name: '旋转后拉式枪机 (Bolt)', desc: '毛瑟步枪灵魂所在，采用双闭锁凸榫，手动推拉完成退壳、上弹与击发闭锁，极其可靠。', explodeOffset: [-0.9, 0.9, 0.6] },
-      { id: 'magazine', name: '内置5发弹仓 (Magazine)', desc: '隐藏于枪身下方，可通过5发桥夹快速从顶部压弹，供弹顺畅不易卡壳。', explodeOffset: [0, -1.4, 0] },
-      { id: 'sight', name: 'ZF39 光学瞄准镜 (Scope)', desc: '狙击型专用光学瞄具，使射手能在数百米外精确锁定敌方军官与机枪手。', explodeOffset: [0, 1.3, 0] }
-    ]
-  },
-  {
-    id: 'm1garand', category: 'land', country: '美国', name: 'M1 加兰德步枪', type: '半自动步枪',
-    canDisassemble: true, modelType: 'rifle',
-    desc: '二战唯一大规模列装的半自动步枪，每打完8发子弹漏夹会自动弹出并发出清脆的“叮”声，单兵火力压制力极强。',
-    story: '【乔治·巴顿将军 & 查尔斯·凯利】：巴顿称赞它是“有史以来最伟大的战斗工具”。在意大利战场，美军士兵查尔斯·凯利凭借 M1 加兰德的高射速独自击退德军多次冲锋，荣获荣誉勋章。',
-    parts: [
-      { id: 'stock', name: '胡桃木枪托', desc: '保护导气管与击发机构，提供良好的散热隔绝与握持手感。', explodeOffset: [0, -0.8, 0] },
-      { id: 'barrel', name: '导气式枪管与活塞筒', desc: '利用火药燃气推动活塞连杆实现自动退壳与上弹，是半自动射击的核心动力源。', explodeOffset: [1.5, 0.3, 0] },
-      { id: 'bolt', name: '机匣与枪机组件', desc: '配合复进簧完成高速自动往复运动。', explodeOffset: [-0.8, 0.8, 0.5] },
-      { id: 'magazine', name: '8发漏夹弹仓', desc: '子弹连同漏夹一并压入，打空最后一发时漏夹自动向上弹出。', explodeOffset: [0, -1.3, 0] },
-      { id: 'sight', name: '觇孔机械照门', desc: '极易快速瞄准的精密后照门，大幅提升美军步兵反应速度。', explodeOffset: [0, 1.1, 0] }
-    ]
-  },
-  {
-    id: 'tiger1', category: 'land', country: '德国', name: '六号“虎”式重型坦克', type: '重型坦克 (不可拆解)',
-    canDisassemble: false, modelType: 'tank',
-    desc: '装备恐怖的 88mm KwK 36 主炮与最厚 120mm 装甲，专门用于在远距离摧毁盟军与苏军坦克集群、突破坚固防线。',
-    story: '【米歇尔·魏特曼】：1944年诺曼底波卡基村之战，德国王牌坦克车长魏特曼驾驶 007 号虎式坦克单枪匹马突入英军纵队，在短时间内击毁英军超过20辆坦克与装甲车。',
-    parts: []
-  },
-  {
-    id: 'v2', category: 'land', country: '德国', name: 'V-2 弹道导弹', type: '远程弹道导弹 (不可拆解)',
-    canDisassemble: false, modelType: 'missile',
-    desc: '人类历史上第一款投入实战的液体燃料远程弹道导弹，飞行速度超越音速，用于对伦敦、安特卫普进行无法拦截的战略轰炸。',
-    story: '【沃纳·冯·布劳恩】：V-2 总设计师，其研发的液氧酒精火箭发动机与陀螺仪制导技术，战后直接奠定了美苏太空竞赛与阿波罗登月火箭的基础。',
-    parts: []
-  },
-  {
-    id: 'yamato', category: 'sea', country: '日本', name: '大和号战列舰', type: '超无畏级战列舰 (不可拆解)',
-    canDisassemble: false, modelType: 'ship',
-    desc: '人类海军史上排水量最大、主炮口径最大（460mm 三联装三座）的战列舰，原计划用于太平洋大舰队决战。',
-    story: '【伊藤整一中将】：1945年4月执行自杀性的“菊水作战”前往冲绳，在毫无空中掩护的情况下遭美军386架舰载机轮番轰炸鱼雷攻击，最终倾覆爆炸沉没。',
-    parts: []
-  },
-  {
-    id: 'uboat', category: 'sea', country: '德国', name: 'Type VII U型潜艇', type: '远洋攻击潜艇 (不可拆解)',
-    canDisassemble: false, modelType: 'sub',
-    desc: '大西洋“狼群战术”的中坚力量，专门在夜间上浮或潜航伏击盟军大西洋补给船队，一度几乎切断英国海上生命线。',
-    story: '【君特·普里恩】：驾驶 U-47 号潜艇于1939年夜袭突破英国防备森严的斯卡帕湾军港，击沉英国“皇家橡树号”战列舰并全身而退，震动世界。',
-    parts: []
-  },
-  {
-    id: 'spitfire', category: 'air', country: '英国', name: '“喷火”战斗机 (Spitfire)', type: '制空截击机 (不可拆解)',
-    canDisassemble: false, modelType: 'plane',
-    desc: '标志性的椭圆形机翼赋予其绝佳的盘旋机动性，是不列颠空战中拯救英国本土、对抗德军 Bf 109 的核心王牌。',
-    story: '【道格拉斯·巴德】：英国传奇“无腿王牌”飞行员，早年飞行事故失去双腿后装上假肢重返蓝天，驾驶喷火与飓风战机累计击落 22 架敌机。',
-    parts: []
-  },
-  {
-    id: 'p51', category: 'air', country: '美国', name: 'P-51“野马”战斗机', type: '远程护航战斗机 (不可拆解)',
-    canDisassemble: false, modelType: 'plane',
-    desc: '换装罗罗梅林发动机后性能蜕变，航程极远，能够全程护航 B-17 重型轰炸机直抵柏林与东京上空夺取制空权。',
-    story: '【查克·耶格尔】：二战中驾驶 P-51 成为“一日王牌”（一天击落5架德机），战后他更驾驶 X-1 火箭飞机成为人类首位突破音障的飞行员。',
-    parts: []
-  }
+// ================= 1. 轻武器标准拆解构造模板 =================
+const PART_TEMPLATES = {
+  rifle: [
+    { id: 'stock', name: '木质枪托/护木', desc: '承载金属机匣与枪管，吸收射击后坐力并隔绝枪管高温，保障稳定瞄准。', offset: [0, -0.8, 0] },
+    { id: 'barrel', name: '线膛枪管组件', desc: '内部刻有螺旋膛线，赋予弹头高速自旋以维持数百米外的弹道精度。', offset: [1.5, 0.3, 0] },
+    { id: 'bolt', name: '枪机与机匣', desc: '负责推弹上膛、闭锁击发与抛壳的核心机械结构，决定射击可靠性。', offset: [-0.9, 0.9, 0.5] },
+    { id: 'magazine', name: '弹仓/供弹具', desc: '储存并向上托举子弹，确保供弹顺畅不卡壳。', offset: [0, -1.4, 0] },
+    { id: 'sight', name: '光学/机械瞄具', desc: '校准弹着点与瞄准线，帮助射手快速锁定中远距离目标。', offset: [0, 1.2, 0] }
+  ],
+  smg: [
+    { id: 'stock', name: '折叠/固定枪托', desc: '抵肩控制全自动连发射击时的枪口上跳，提升近战压制精度。', offset: [-1.2, -0.6, 0] },
+    { id: 'barrel', name: '散热护筒与短枪管', desc: '适应高射速连发散热，缩短枪身方便城市巷战与装甲车内携带。', offset: [1.4, 0.2, 0] },
+    { id: 'bolt', name: '自由枪机与复进簧', desc: '结构极简的惯性闭锁系统，依靠复进簧往复实现每分钟数百发的高射速。', offset: [0, 0.9, 0.5] },
+    { id: 'magazine', name: '大容量弹匣/弹鼓', desc: '提供30至71发手枪弹的持续火力，是巷战火力压制的关键。', offset: [0, -1.4, 0] },
+    { id: 'sight', name: '翻转式照门', desc: '针对50-200米近距离交火设计的快速瞄准具。', offset: [0, 1.1, 0] }
+  ],
+  mg: [
+    { id: 'stock', name: '两脚架/重型枪架', desc: '支撑整枪重量并大幅抵消连续射击的后坐力，形成密集交叉火力网。', offset: [0, -1.2, 0] },
+    { id: 'barrel', name: '重型快换枪管', desc: '长时间压制射击过热后可由副射手快速更换，防止炸膛或精度丧失。', offset: [1.6, 0.3, 0] },
+    { id: 'bolt', name: '受弹机盖与枪机', desc: '带动弹链或弹盘连续进弹、击发与高速抛壳。', offset: [-0.8, 0.9, 0.5] },
+    { id: 'magazine', name: '弹链箱/弹盘', desc: '容纳50至250发子弹，确保持续不断的阵地压制火力。', offset: [0, -0.7, 1.2] },
+    { id: 'sight', name: '高射/平射瞄具', desc: '可用于远距离阵地压制或防空射击。', offset: [0, 1.1, 0] }
+  ],
+  pistol: [
+    { id: 'stock', name: '握把与底把', desc: '内部容纳扳机连杆与弹匣井，提供单手近战握持。', offset: [0, -0.9, 0] },
+    { id: 'barrel', name: '短枪管', desc: '配合套筒短后坐力原理完成退壳闭锁。', offset: [1.1, 0.3, 0] },
+    { id: 'bolt', name: '金属套筒 (Slide)', desc: '随火药燃气后坐抛壳并压缩复进簧完成下一发上膛。', offset: [-0.8, 0.8, 0] },
+    { id: 'magazine', name: '单排/双排弹匣', desc: '内置7-10发手枪弹，可快速拔插更换。', offset: [0, -1.5, 0] },
+    { id: 'sight', name: '准星与缺口照门', desc: '25米内近距离应急自卫快速瞄准。', offset: [0, 1.0, 0] }
+  ],
+  rocket: [
+    { id: 'barrel', name: '发射筒身', desc: '无后坐力开放式发射管，尾部喷出高温燃气平衡发射冲击。', offset: [0, 0.5, 0] },
+    { id: 'magazine', name: '空心装药破甲弹头', desc: '利用聚能金属射流击穿厚重坦克装甲，是步兵反坦克的核心。', offset: [1.6, 0.2, 0] },
+    { id: 'bolt', name: '击发/点火机构', desc: '扣动扳机点燃固体火箭推进剂或发射药。', offset: [0, -0.9, 0] },
+    { id: 'sight', name: '简易测距瞄准具', desc: '用于估算敌方坦克距离与提前量。', offset: [0, 1.1, 0.4] }
+  ]
+};
+
+// ================= 2. 六国 120 款二战武器全数据库 =================
+// 字段简写: id, cat(land/sea/air), c(国家), n(名称), t(类型), m(3D模型类型), pt(拆解模板), d(简介), s(人物事迹), wiki(英文维基词条用于自动拉取真实照片)
+const W = [
+  // ---------- 🇩🇪 德国 (20款) ----------
+  {id:'de1',cat:'land',c:'德国',n:'Kar98k 毛瑟步枪',t:'栓动步枪',m:'rifle',pt:'rifle',wiki:'Karabiner_98k',d:'二战德军制式主力步枪，7.92mm口径，精度极高，加装瞄准镜后是顶级狙击步枪。',s:'【马特乌斯·海茨瑙尔】：德军头号狙击手在东线使用该枪创下345次确认击杀记录。'},
+  {id:'de2',cat:'land',c:'德国',n:'MP 40 冲锋枪',t:'冲锋枪',m:'smg',pt:'smg',wiki:'MP_40',d:'伞兵与机械化步兵标配，折叠金属枪托，城市巷战与近距突击利器。',s:'【奥托·斯科尔兹内】：1943年橡树行动中，率特种部队携MP40突袭大萨索山成功营救墨索里尼。'},
+  {id:'de3',cat:'land',c:'德国',n:'StG 44 突击步枪',t:'突击步枪',m:'rifle',pt:'rifle',wiki:'StG_44',d:'世界首款大规模列装的现代突击步枪，使用中间威力弹药，兼顾射程与连发火力。',s:'【雨果·施迈瑟】：主设计师，其导气与模块化思路深刻影响了战后AK-47等现代步枪。'},
+  {id:'de4',cat:'land',c:'德国',n:'MG 42 通用机枪',t:'通用机枪',m:'mg',pt:'mg',wiki:'MG_42',d:'射速高达1200发/分，撕布机般的枪声被称为“希特勒的电锯”，德军班排火力灵魂。',s:'【海因里希·塞弗罗】：诺曼底奥马哈海滩上一人操作MG42阻击美军数小时，被称为“奥马哈海滩野兽”。'},
+  {id:'de5',cat:'land',c:'德国',n:'鲁格 P08 手枪',t:'半自动手枪',m:'pistol',pt:'pistol',wiki:'Luger_pistol',d:'经典的肘节式闭锁手枪，精度高、工艺精湛，是德军军官身份象征与盟军最想缴获的战利品。',s:'【乔治·鲁格】：改良设计此枪，成为20世纪最具传奇色彩的军用手枪之一。'},
+  {id:'de6',cat:'land',c:'德国',n:'铁拳 (Panzerfaust)',t:'单兵反坦克武器',m:'rocket',pt:'rocket',wiki:'Panzerfaust',d:'一次性无后坐力反坦克榴弹发射器，成本极低，巷战中能轻易击穿盟军与苏军坦克。',s:'【柏林战役民兵】：1945年柏林巷战中，大量青年与老兵手持铁拳在废墟中伏击苏军T-34与IS-2。'},
+  {id:'de7',cat:'land',c:'德国',n:'三号坦克 (Panzer III)',t:'中型坦克',m:'tank',wiki:'Panzer_III',d:'二战初期“闪击战”主力坦克，机动性优良，专门负责猎杀敌方装甲车辆。',s:'【埃尔温·隆美尔】：北非军团指挥官隆美尔率三号坦克纵横利比亚沙漠，赢得“沙漠之狐”称号。'},
+  {id:'de8',cat:'land',c:'德国',n:'四号坦克 (Panzer IV)',t:'中型坦克',m:'tank',wiki:'Panzer_IV',d:'贯穿二战始终的德军装甲脊梁，后期换装长管75mm炮后具备极强反坦克能力。',s:'【库尔特·克尼斯佩尔】：德军击毁敌军坦克最多的王牌车长（168辆），早期曾长期驾驶四号坦克。'},
+  {id:'de9',cat:'land',c:'德国',n:'五号“黑豹”坦克',t:'中型坦克',m:'tank',wiki:'Panther_tank',d:'针对苏军T-34研发，采用倾斜装甲与高初速75mm长炮，被公认为二战综合性能最佳坦克之一。',s:'【恩斯特·巴克曼】：诺曼底战役中驾驶黑豹坦克在“巴克曼角”伏击美军装甲纵队，击毁9辆谢尔曼。'},
+  {id:'de10',cat:'land',c:'德国',n:'六号“虎”式坦克',t:'重型坦克',m:'tank',wiki:'Tiger_I',d:'100mm+厚重装甲与恐怖的88mm主炮，远距离点杀盟军坦克的战场梦魇。',s:'【米歇尔·魏特曼】：1944年波卡基村之战单车突入英军纵队，击毁超过20辆英军战车。'},
+  {id:'de11',cat:'land',c:'德国',n:'“虎王”重型坦克',t:'重型坦克',m:'tank',wiki:'Tiger_II',d:'二战投入实战的最强重型坦克，正面装甲几乎无法被盟军常规火炮击穿。',s:'【库尔特·克尼斯佩尔】：1945年在东线驾驶虎王坦克创下168辆坦克击毁的最终世界纪录。'},
+  {id:'de12',cat:'land',c:'德国',n:'88mm Flak 36 高射炮',t:'防空/反坦克炮',m:'artillery',wiki:'8.8_cm_Flak_18/36/37/41',d:'原为高射炮，实战中放平直瞄成为二战最致命的反坦克神炮，在2000米外击穿重甲。',s:'【汉斯-乌尔里希·鲁德尔】：隆美尔在北非战斧行动中用88炮伏击英军玛蒂尔达重坦，一战封神。'},
+  {id:'de13',cat:'land',c:'德国',n:'V-2 弹道导弹',t:'远程弹道导弹',m:'missile',wiki:'V-2_rocket',d:'人类首款实战超音速弹道导弹，用于远程战略袭击伦敦与安特卫普，当时无法拦截。',s:'【沃纳·冯·布劳恩】：V-2总设计师，战后赴美主导了将人类送上月球的土星五号火箭。'},
+  {id:'de14',cat:'sea',c:'德国',n:'俾斯麦号战列舰',t:'战列舰',m:'ship',wiki:'German_battleship_Bismarck',d:'欧洲当时最强大战列舰，装备8门380mm主炮，大西洋破交战的象征。',s:'【冈瑟·吕特晏斯】：率俾斯麦号突入大西洋，在丹麦海峡一举击沉英国骄傲胡德号，随后遭皇家海军围歼。'},
+  {id:'de15',cat:'sea',c:'德国',n:'提尔皮茨号战列舰',t:'战列舰',m:'ship',wiki:'German_battleship_Tirpitz',d:'俾斯麦号姊妹舰，长期潜伏挪威峡湾牵制英国大批舰队，被称为“北方孤独女王”。',s:'【丘吉尔】：对提尔皮茨号寝食难安，英军动用袖珍潜艇与兰开斯特轰炸机投掷5吨高脚柜炸弹才将其击沉。'},
+  {id:'de16',cat:'sea',c:'德国',n:'Type VII U型潜艇',t:'攻击潜艇',m:'sub',wiki:'Type_VII_submarine',d:'大西洋“狼群战术”绝对主力，猎杀盟军补给船队，几乎令英国本土断粮。',s:'【君特·普里恩】：驾驶U-47夜袭突破英国斯卡帕湾军港，击沉皇家橡树号战列舰震惊世界。'},
+  {id:'de17',cat:'air',c:'德国',n:'Bf 109 战斗机',t:'主力战斗机',m:'plane',wiki:'Messerschmitt_Bf_109',d:'二战产量最高的战斗机之一，高速爬升性能极佳，贯穿欧洲战场始终。',s:'【埃里希·哈特曼】：人类空战史上头号王牌，驾驶Bf 109累计击落352架敌机。'},
+  {id:'de18',cat:'air',c:'德国',n:'Fw 190“百舌鸟”',t:'战斗机',m:'plane',wiki:'Focke-Wulf_Fw_190',d:'火力猛烈、滚转极快的多用途战机，是拦截盟军重型轰炸机的主力。',s:'【库尔特·谭克】：该机总设计师兼试飞员，打造出二战中唯一能全面压制早期喷火的活塞战机。'},
+  {id:'de19',cat:'air',c:'德国',n:'Ju 87“斯图卡”',t:'俯冲轰炸机',m:'plane',wiki:'Junkers_Ju_87',d:'装有“耶利哥号角”风笛，俯冲时发出撕裂空气的尖啸，精准摧毁坦克与桥梁。',s:'【汉斯·鲁德尔】：驾驶斯图卡摧毁519辆苏军坦克及战列舰马拉号，获德军最高勋章。'},
+  {id:'de20',cat:'air',c:'德国',n:'Me 262“飞燕”',t:'喷气式战斗机',m:'plane',wiki:'Messerschmitt_Me_262',d:'人类首款投入实战的喷气式战斗机，速度远超同期螺旋桨飞机，装备4门30mm航炮。',s:'【阿道夫·加兰德】：德军王牌指挥官组建JV44全喷气中队，曾称“驾驶它就像有天使在后面推着飞”。'},
+
+  // ---------- 🇺🇸 美国 (20款) ----------
+  {id:'us1',cat:'land',c:'美国',n:'M1 加兰德步枪',t:'半自动步枪',m:'rifle',pt:'rifle',wiki:'M1_Garand',d:'二战唯一大规模列装的半自动步枪，8发漏夹打空时发出清脆“叮”声，火力压制优势巨大。',s:'【乔治·巴顿】：五星上将巴顿称其为“有史以来最伟大的战斗工具”。'},
+  {id:'us2',cat:'land',c:'美国',n:'M1 卡宾枪',t:'轻型半自动步枪',m:'rifle',pt:'rifle',wiki:'M1_carbine',d:'轻便短小，适合伞兵、军官、炮兵及丛林近战使用，产量高达600多万支。',s:'【奥迪·墨菲】：二战美军授勋最多英雄，曾用M1卡宾枪与机枪在法军森林独退德军一个连。'},
+  {id:'us3',cat:'land',c:'美国',n:'汤姆逊 M1A1 冲锋枪',t:'冲锋枪',m:'smg',pt:'smg',wiki:'Thompson_submachine_gun',d:'使用11.43mm大口径手枪弹，近战停止作用极强，城市巷战与太平洋清壕利器。',s:'【温斯特·丘吉尔】：战初英国急缺武器，丘吉尔亲自手持汤姆逊拍照鼓舞民众抗德士气。'},
+  {id:'us4',cat:'land',c:'美国',n:'M1911A1 手枪',t:'半自动手枪',m:'pistol',pt:'pistol',wiki:'M1911_pistol',d:'勃朗宁设计的经典11.43mm军用手枪，极其可靠，服役跨度超过一个世纪。',s:'【约翰·勃朗宁】：美国传奇枪械大师，其M1911与M2重机枪至今仍在美军中服役。'},
+  {id:'us5',cat:'land',c:'美国',n:'M2 勃朗宁重机枪',t:'12.7mm重机枪',m:'mg',pt:'mg',wiki:'M2_Browning',d:'“老干妈”12.7mm大口径机枪，穿甲威力极强，广泛装于步兵阵地、坦克、吉普与战机上。',s:'【诺曼底登陆部队】：美军在欧陆与太平洋依托M2形成恐怖防空与压制火网。'},
+  {id:'us6',cat:'land',c:'美国',n:'M1/M9 巴祖卡火箭筒',t:'反坦克火箭筒',m:'rocket',pt:'rocket',wiki:'Bazooka',d:'现代单兵反坦克火箭筒鼻祖，让步兵拥有了正面摧毁坦克与混凝土碉堡的能力。',s:'【1942北非登陆】：美军首次在北非实战使用巴祖卡，德军惊呼“步兵竟能打出75mm炮的威力”。'},
+  {id:'us7',cat:'land',c:'美国',n:'M4“谢尔曼”坦克',t:'中型坦克',m:'tank',wiki:'M4_Sherman',d:'产量近5万辆的盟军装甲支柱，极其可靠且多用途，支撑起诺曼底至太平洋的全面反攻。',s:'【克雷顿·艾布拉姆斯】：巴顿麾下第37坦克营营长，驾驶“雷霆号”谢尔曼率部率先解围巴斯托涅。'},
+  {id:'us8',cat:'land',c:'美国',n:'M26“潘兴”重型坦克',t:'重型坦克',m:'tank',wiki:'M26_Pershing',d:'二战末期列装的90mm主炮重坦，专门用来正面抗衡德军虎式与黑豹坦克。',s:'【科隆大教堂坦克战】：1945年美军潘兴坦克在科隆大教堂前与德军黑豹正面对决并将其击毁。'},
+  {id:'us9',cat:'land',c:'美国',n:'M18“地狱猫”',t:'坦克歼击车',m:'tank',wiki:'M18_Hellcat',d:'二战跑得最快的履带式战车（时速近90公里），采用“打了就跑”战术伏击德军重坦。',s:'【第704坦克歼击车营】：在阿登战役中凭借高速机动连续击毁多辆德军黑豹坦克。'},
+  {id:'us10',cat:'sea',c:'美国',n:'衣阿华级战列舰',t:'高速战列舰',m:'ship',wiki:'Iowa-class_battleship',d:'美国海军巅峰之作，406mm巨炮与33节高航速，负责航母护卫与登岛岸轰，密苏里号见证日本投降。',s:'【麦克阿瑟】：1945年9月2日在衣阿华级密苏里号战列舰甲板上主持日本无条件投降签字仪式。'},
+  {id:'us11',cat:'sea',c:'美国',n:'企业号航母 (CV-6)',t:'航空母舰',m:'carrier',wiki:'USS_Enterprise_(CV-6)',d:'参加太平洋战争几乎所有重大海战，独自支撑美军最艰难时期，获“大E”与“幸运E”美誉。',s:'【雷蒙德·斯普鲁恩斯】：在中途岛海战中指挥企业号与约克城号舰载机击沉4艘日军主力航母。'},
+  {id:'us12',cat:'sea',c:'美国',n:'埃塞克斯级航母',t:'重型航空母舰',m:'carrier',wiki:'Essex-class_aircraft_carrier',d:'美军战时量产24艘的“下饺子”级航母，彻底以压倒性舰载机数量摧毁日本联合舰队。',s:'【威廉·哈尔西】：率领以埃塞克斯级为核心的第38特混舰队横扫菲律宾与日本近海。'},
+  {id:'us13',cat:'sea',c:'美国',n:'弗莱彻级驱逐舰',t:'驱逐舰',m:'ship',wiki:'Fletcher-class_destroyer',d:'产量达175艘的经典防空反潜驱逐舰，太平洋舰队最忙碌的“海上哨兵”。',s:'【欧内斯特·埃文斯】：莱特湾海战中率“约翰斯顿号”弗莱彻级驱逐舰以小搏大，冲向大和号舰队并壮烈殉国。'},
+  {id:'us14',cat:'sea',c:'美国',n:'小鲨鱼级潜艇',t:'远洋潜艇',m:'sub',wiki:'Gato-class_submarine',d:'太平洋水下破交王者，击沉大量日本商船与军舰，彻底绞杀日本海上资源补给线。',s:'【理查德·奥凯恩】：指挥“刺尾鲷号”击沉多艘日舰荣获荣誉勋章，被俘后仍奇迹生还。'},
+  {id:'us15',cat:'air',c:'美国',n:'P-51“野马”战斗机',t:'远程护航战斗机',m:'plane',wiki:'North_American_P-51_Mustang',d:'换装梅林发动机后成为二战综合性能最佳活塞战机，全程护航轰炸机直抵柏林与东京。',s:'【查克·耶格尔】：二战驾驶P-51成为“一日王牌”，战后更是驾驶X-1打破人类音障。'},
+  {id:'us16',cat:'air',c:'美国',n:'P-47“雷电”战斗机',t:'重型战斗轰炸机',m:'plane',wiki:'Republic_P-47_Thunderbolt',d:'结构极其坚固抗揍，高空性能好且能挂载大量炸弹火箭弹执行对地强击任务。',s:'【弗朗西斯·加布雷斯基】：驾驶P-47击落28架敌机，成为驻欧美国陆航头号王牌。'},
+  {id:'us17',cat:'air',c:'美国',n:'F6F“地狱猫”',t:'舰载战斗机',m:'plane',wiki:'Grumman_F6F_Hellcat',d:'专门针对日本零式战机研制，火力强、装甲厚，在太平洋战场打出19:1的恐怖交换比。',s:'【大卫·麦坎贝尔】：在“马里亚纳猎火鸡”空战中驾驶F6F一日击落7架日机，总战绩34架。'},
+  {id:'us18',cat:'air',c:'美国',n:'B-17“空中堡垒”',t:'重型轰炸机',m:'bomber',wiki:'Boeing_B-17_Flying_Fortress',d:'装有十余挺重机枪自卫，以密集编队昼间高空轰炸德国工业区，抗战损能力惊人。',s:'【孟菲斯美女号机组】：首架完成25次极其危险的欧洲轰炸任务并安全返航的B-17传奇机组。'},
+  {id:'us19',cat:'air',c:'美国',n:'B-29“超级堡垒”',t:'战略重型轰炸机',m:'bomber',wiki:'Boeing_B-29_Superfortress',d:'二战技术最先进战略轰炸机，对日本本土实施大规模燃烧弹轰炸并投放了原子弹。',s:'【保罗·蒂贝茨】：驾驶名为“埃诺拉·盖伊”的B-29在广岛投下人类首枚实战原子弹“小男孩”。'},
+  {id:'us20',cat:'air',c:'美国',n:'SBD“无畏”俯冲轰炸机',t:'舰载俯冲轰炸机',m:'plane',wiki:'Douglas_SBD_Dauntless',d:'太平洋战争初期决定胜负的功臣，在中途岛海战5分钟内改变太平洋历史。',s:'【理查德·贝斯特】：中途岛海战中率3架SBD俯冲投弹，一举命中并重创日军赤城号航母。'},
+
+  // ---------- 🇷🇺 苏联 (20款) ----------
+  {id:'ru1',cat:'land',c:'苏联',n:'莫辛-纳甘 M1891/30',t:'栓动步枪',m:'rifle',pt:'rifle',wiki:'Mosin–Nagant',d:'结构极其简单耐严寒，产量数千万支，既是红军主力步枪也是二战最著名狙击步枪之一。',s:'【瓦西里·扎伊采夫】：斯大林格勒战役期间使用带PU瞄准镜的莫辛-纳甘击毙225名德军（含11名狙击手）。'},
+  {id:'ru2',cat:'land',c:'苏联',n:'SVT-40 半自动步枪',t:'半自动步枪',m:'rifle',pt:'rifle',wiki:'SVT-40',d:'火力高于栓动步枪，深受苏联海军步兵与精锐女狙击手喜爱。',s:'【柳德米拉·帕夫利琴科】：二战最著名女狙击手，使用SVT-40等步枪在塞瓦斯托波尔击毙309名德军。'},
+  {id:'ru3',cat:'land',c:'苏联',n:'PPSh-41 波波沙冲锋枪',t:'冲锋枪',m:'smg',pt:'smg',wiki:'PPSh-41',d:'标志性的71发大弹鼓与极高射速，斯大林格勒等残酷城市巷战中最令德军恐惧的近战武器。',s:'【格奥尔基·什帕金】：设计出极易冲压量产的PPSh-41，战时共生产了超过600万支。'},
+  {id:'ru4',cat:'land',c:'苏联',n:'DP-27 轻机枪 (“大盘鸡”)',t:'轻机枪',m:'mg',pt:'mg',wiki:'Degtyaryov_machine_gun',d:'枪身上方标志性的47发圆形弹盘，皮实耐用，是苏军步兵班持续火力核心。',s:'【瓦西里·杰格佳廖夫】：苏联轻武器泰斗，其设计的DP-27从抗日战争到卫国战争立下赫赫战功。'},
+  {id:'ru5',cat:'land',c:'苏联',n:'TT-33 托卡列夫手枪',t:'半自动手枪',m:'pistol',pt:'pistol',wiki:'TT_pistol',d:'威力大、穿透力强，是苏军军官与政委指挥冲锋时的标志性佩枪。',s:'【阿列克谢·叶廖缅科】：著名历史照片《军官》中，他手持TT-33跃出战壕高呼冲锋，几分钟后壮烈牺牲。'},
+  {id:'ru6',cat:'land',c:'苏联',n:'PTRD-41 反坦克步枪',t:'反坦克步枪',m:'rifle',pt:'rifle',wiki:'PTRD-41',d:'发射14.5mm超高速穿甲弹，战争初期步兵用来近距离打穿德军轻中型坦克履带与观察窗。',s:'【雅科夫·巴甫洛夫】：守卫斯大林格勒“巴甫洛夫大楼”时，用反坦克步枪从高楼俯射点杀多辆德军坦克。'},
+  {id:'ru7',cat:'land',c:'苏联',n:'T-34/85 中型坦克',t:'中型坦克',m:'tank',wiki:'T-34',d:'二战综合性能与产量均衡的王者，大倾斜装甲与85mm炮，大纵深突击横扫东线直到柏林。',s:'【德米特里·拉夫里年科】：苏军头号坦克王牌，在1941年保卫莫斯科的短短两个半月内击毁52辆德军坦克。'},
+  {id:'ru8',cat:'land',c:'苏联',n:'KV-1 重型坦克',t:'重型坦克',m:'tank',wiki:'Kliment_Voroshilov_tank',d:'1941年苏德战争爆发时令德军绝望的钢铁怪物，常规德军反坦克炮对其装甲完全无效。',s:'【济诺维·科洛巴诺夫】：1941年列宁格勒伏击战中驾驶KV-1单车在半小时内击毁22辆德军坦克。'},
+  {id:'ru9',cat:'land',c:'苏联',n:'IS-2 斯大林重型坦克',t:'重型坦克',m:'tank',wiki:'IS-2',d:'装备恐怖的122mm巨炮与厚重铸造装甲，专门用于攻坚突破与远距离摧毁德军虎式坦克。',s:'【第7近卫独立重型坦克旅】：1945年率IS-2坦克集群强攻柏林国会大厦外围防线，立下头功。'},
+  {id:'ru10',cat:'land',c:'苏联',n:'ISU-152 自行火炮',t:'重型突击炮',m:'tank',wiki:'ISU-152',d:'152mm重炮直瞄轰击，高爆弹直接能把虎式与黑豹炮塔震飞，被称为“动物猎手”。',s:'【东线反攻部队】：在库尔斯克至柏林战役中，ISU-152成为摧毁德军钢筋混凝土碉堡与重坦的首选。'},
+  {id:'ru11',cat:'land',c:'苏联',n:'BM-13“喀秋莎”火箭炮',t:'多管火箭炮',m:'artillery',wiki:'Katyusha_rocket_launcher',d:'大纵深进攻前齐射发出凄厉呼啸，瞬间以火海覆盖敌方大片阵地，震撼德军心理。',s:'【伊万·弗廖罗夫】：1941年首次指挥喀秋莎炮兵连在奥尔沙火车站齐射，一举摧毁德军大批军列。'},
+  {id:'ru12',cat:'land',c:'苏联',n:'ZiS-3 76mm 加农炮',t:'野战/反坦克炮',m:'artillery',wiki:'76_mm_divisional_gun_M1942_(ZiS-3)',d:'苏军产量最大的火炮（超10万门），重量轻、射速快，兼具支援步兵与平射反坦克功能。',s:'【瓦西里·格拉宾】：总设计师，以流水线工艺大批量造出ZiS-3，极大支撑了红军火力反攻。'},
+  {id:'ru13',cat:'sea',c:'苏联',n:'基洛夫级巡洋舰',t:'重巡洋舰',m:'ship',wiki:'Kirov-class_cruiser',d:'波罗的海与黑海舰队核心水面舰艇，装备180mm主炮，在列宁格勒保卫战中提供强大岸轰支援。',s:'【基洛夫号舰员】：被困列宁格勒期间顶着德军轰炸连续向围城德军倾泻上万发大口径炮弹。'},
+  {id:'ru14',cat:'sea',c:'苏联',n:'甘古特级战列舰',t:'战列舰',m:'ship',wiki:'Gangut-class_battleship',d:'沙俄遗产经现代化改装，十月革命号与马拉号在列宁格勒充当浮动重炮台死守城市。',s:'【马拉号舰员】：被鲁德尔的斯图卡炸断舰首坐沉浅水后，剩余炮塔依然坚持开火支援陆军。'},
+  {id:'ru15',cat:'sea',c:'苏联',n:'S级潜艇',t:'中型潜艇',m:'sub',wiki:'Soviet_S-class_submarine',d:'苏军二战战果最辉煌的潜艇级，在波罗的海与北冰洋猎杀德军运输船队。',s:'【亚历山大·马里内斯科】：指挥S-13号潜艇在波罗的海击沉德军大型邮轮古斯特洛夫号。'},
+  {id:'ru16',cat:'air',c:'苏联',n:'Yak-3 战斗机',t:'制空战斗机',m:'plane',wiki:'Yakovlev_Yak-3',d:'轻巧灵活、中低空性能冠绝东线，德军曾下令前线飞行员“避免在5000米以下与无散热器Yak交战”。',s:'【诺曼底-涅曼团】：法国自由空军飞行员志愿赴苏驾驶Yak-3作战，盛赞其为最佳格斗战机。'},
+  {id:'ru17',cat:'air',c:'苏联',n:'La-7 战斗机',t:'战斗机',m:'plane',wiki:'Lavochkin_La-7',d:'苏联二战后期顶级活塞战机，高空高速与火力均优于早期型号，彻底掌握东线制空权。',s:'【伊万·阔日杜布】：同盟国头号空战王牌（62架战绩），驾驶La-7甚至击落过德军Me 262喷气机。'},
+  {id:'ru18',cat:'air',c:'苏联',n:'Il-2“伊尔-2”强击机',t:'对地攻击机',m:'plane',wiki:'Ilyushin_Il-2',d:'机身包裹厚重装甲，被称为“飞行坦克”，二战产量最高的军用飞机，专门低空猎杀德军坦克。',s:'【斯大林】：曾电告飞机制造厂“红军需要伊尔-2就像需要空气和面包一样”。'},
+  {id:'ru19',cat:'air',c:'苏联',n:'Pe-2 俯冲轰炸机',t:'战术轰炸机',m:'bomber',wiki:'Petlyakov_Pe-2',d:'高速双发俯冲轰炸机，机动性堪比战斗机，东线红军前线战术轰炸主力。',s:'【玛丽娜·拉斯科娃】：苏联著名女飞行员，组建全女性Pe-2轰炸机团驰骋斯大林格勒战场。'},
+  {id:'ru20',cat:'air',c:'苏联',n:'Tu-2 轰炸机',t:'中型轰炸机',m:'bomber',wiki:'Tupolev_Tu-2',d:'由图波列夫在狱中设计局完成的优秀双发轰炸机，载弹量大且极难被拦截。',s:'【安德烈·图波列夫】：苏联航空巨匠，因设计Tu-2的卓越贡献重获自由并成为国宝级大师。'},
+
+  // ---------- 🇬🇧 英国 (20款) ----------
+  {id:'uk1',cat:'land',c:'英国',n:'李-恩菲尔德 No.4 步枪',t:'栓动步枪',m:'rifle',pt:'rifle',wiki:'Lee–Enfield',d:'10发大容量弹匣与极顺滑的枪机，训练有素的英军射手能打出“疯狂一分钟”15-30发的惊人射速。',s:'【托马斯·普里查德】：在诺曼底与北非战场上，英联邦步兵凭借李-恩菲尔德的高射速多次击退德军冲锋。'},
+  {id:'uk2',cat:'land',c:'英国',n:'司登 (Sten) 冲锋枪',t:'冲锋枪',m:'smg',pt:'smg',wiki:'Sten',d:'结构简陋到极致的“铁管冲锋枪”，造价仅几美元，大量空投给欧洲敌后游击队与英军伞兵。',s:'【类人猿行动特工】：1942年捷克特工在布拉格刺杀纳粹高官海德里希时使用的正是司登冲锋枪（虽当时卡壳）。'},
+  {id:'uk3',cat:'land',c:'英国',n:'布伦 (Bren) 轻机枪',t:'轻机枪',m:'mg',pt:'mg',wiki:'Bren_light_machine_gun',d:'脱胎于捷克ZB-26，上方插弹匣，精度极高、故障率极低，公认为二战最佳轻机枪之一。',s:'【约翰·弗罗斯特】：阿纳姆空降作战中，英军伞兵依托布伦轻机枪死守大桥四天三夜。'},
+  {id:'uk4',cat:'land',c:'英国',n:'维克斯水冷重机枪',t:'重机枪',m:'mg',pt:'mg',wiki:'Vickers_machine_gun',d:'一战延续至二战的耐用传奇，只要有水冷，能连续射击数十万发子弹而不损坏。',s:'【第1约克郡团】：曾创下10挺维克斯机枪连续12小时发射100万发子弹无一故障的惊人记录。'},
+  {id:'uk5',cat:'land',c:'英国',n:'PIAT 反坦克发射器',t:'反坦克武器',m:'rocket',pt:'rocket',wiki:'PIAT',d:'利用强力弹簧而非火箭推进抛射破甲弹，无尾焰，特别适合在狭窄房屋内隐蔽伏击坦克。',s:'【罗伯特·凯恩】：阿纳姆战役中用PIAT近距离击毁德军突击炮，身负重伤仍坚持战斗荣获维多利亚十字勋章。'},
+  {id:'uk6',cat:'land',c:'英国',n:'玛蒂尔达 II 坦克',t:'步兵坦克',m:'tank',wiki:'Matilda_II',d:'战争初期装甲厚达78mm的“沙漠女王”，在北非战场令意军与早期德军反坦克炮束手无策。',s:'【阿拉斯反击战】：1940年英军玛蒂尔达坦克突然反击隆美尔第7装甲师，逼得德军急调88炮平射。'},
+  {id:'uk7',cat:'land',c:'英国',n:'丘吉尔步兵坦克',t:'重型步兵坦克',m:'tank',wiki:'Churchill_tank',d:'装甲厚重、爬坡越障能力极强，另有喷火、架桥、扫雷等多种“霍巴特滑稽坦克”改型。',s:'【北非“蒸汽机山”之战】：两辆丘吉尔坦克爬上德军认为绝无可能攀登的陡峭山崖，从背后端掉德军阵地。'},
+  {id:'uk8',cat:'land',c:'英国',n:'克伦威尔巡洋坦克',t:'巡洋坦克',m:'tank',wiki:'Cromwell_tank',d:'装有流星坦克发动机，跑得飞快，诺曼底登陆后负责英军装甲纵深迂回包抄。',s:'【第7装甲师“沙漠之鼠”】：在西欧战役中驾驶克伦威尔坦克高速穿插解放比利时布鲁塞尔。'},
+  {id:'uk9',cat:'land',c:'英国',n:'“萤火虫”坦克',t:'中型坦克',m:'tank',wiki:'Sherman_Firefly',d:'英军在美制谢尔曼坦克上硬塞进强力的17磅长管反坦克炮，专门用于正面击穿虎式与黑豹。',s:'【乔·艾金斯】：诺曼底战场上驾驶萤火虫坦克在12分钟内连续击毁3辆德军虎式坦克（含魏特曼座车）。'},
+  {id:'uk10',cat:'sea',c:'英国',n:'乔治五世国王级战列舰',t:'战列舰',m:'ship',wiki:'King_George_V-class_battleship_(1939)',d:'二战皇家海军主力战列舰，装有10门356mm主炮，主导了围歼俾斯麦号与沙恩霍斯特号之战。',s:'【约翰·托维】：在旗舰乔治五世国王号上指挥围歼并击沉德国俾斯麦号战列舰。'},
+  {id:'uk11',cat:'sea',c:'英国',n:'胡德号战列巡洋舰',t:'战列巡洋舰',m:'ship',wiki:'HMS_Hood',d:'战前世界最大军舰之一，被称为“大英帝国的骄傲”，1941年丹麦海峡海战被俾斯麦号一发穿甲弹殉爆。',s:'【兰斯洛特·霍兰德】：海军中将率胡德号迎战俾斯麦号，在炮战第8分钟随全舰1415名官兵壮烈沉没。'},
+  {id:'uk12',cat:'sea',c:'英国',n:'光辉级航空母舰',t:'装甲航母',m:'carrier',wiki:'Illustrious-class_aircraft_carrier',d:'世界首批采用厚重装甲飞行甲板的航母，极度抗炸，在地中海与太平洋神风特攻下屹立不倒。',s:'【塔兰托奇袭】：1940年光辉号起飞21架老式剑鱼鱼雷机夜袭意大利军港，重创半数意军战列舰。'},
+  {id:'uk13',cat:'sea',c:'英国',n:'部族级驱逐舰',t:'驱逐舰',m:'ship',wiki:'Tribal-class_destroyer_(1936)',d:'火力凶猛的大型驱逐舰，专职北大西洋护航、反潜与夜战拦截德军水面舰艇。',s:'【菲利普·维安】：指挥哥萨克人号部族级驱逐舰在挪威峡湾强行登船解救300名被德军俘虏的英军海员。'},
+  {id:'uk14',cat:'sea',c:'英国',n:'花级护卫舰',t:'反潜护卫舰',m:'ship',wiki:'Flower-class_corvette',d:'民船图纸改建的简易反潜小舰，在狂风巨浪的北大西洋忍受非人颠簸，护送商船对抗U艇狼群。',s:'【大西洋护航舰队】：花级护卫舰以微弱体格护航上万艘商船，彻底扭转了大西洋海战局势。'},
+  {id:'uk15',cat:'air',c:'英国',n:'“喷火”战斗机',t:'制空战斗机',m:'plane',wiki:'Supermarine_Spitfire',d:'优雅的椭圆机翼与卓越机动性，是不列颠空战拯救英国、贯穿二战的英国空军灵魂。',s:'【道格拉斯·巴德】：传奇无腿王牌飞行员，装上假肢驾驶喷火与飓风战机累计击落22架敌机。'},
+  {id:'uk16',cat:'air',c:'英国',n:'“飓风”战斗机',t:'战斗机',m:'plane',wiki:'Hawker_Hurricane',d:'结构坚固易于维修，不列颠空战中数量最多，承担了击落大多数德军轰炸机的重任。',s:'【詹姆斯·尼科尔森】：战机中弹起火全身烧伤仍坚持击落一架德军Bf 110才跳伞，获战斗机司令部唯一维多利亚十字勋章。'},
+  {id:'uk17',cat:'air',c:'英国',n:'“蚊”式多功能轰炸机',t:'全木质高速飞机',m:'plane',wiki:'De_Havilland_Mosquito',d:'几乎全由胶合板制造，速度快到德军战斗机追不上，可执行侦察、夜战与精准低空轰炸。',s:'【杰里科行动】：1944年英军蚊式机超低空精准炸毁法国亚眠监狱围墙，成功营救数百名抵抗战士。'},
+  {id:'uk18',cat:'air',c:'英国',n:'“兰开斯特”轰炸机',t:'重型轰炸机',m:'bomber',wiki:'Avro_Lancaster',d:'皇家空军夜间战略轰炸核心，巨大弹舱可挂载5吨甚至10吨“大满贯”地震炸弹。',s:'【盖伊·吉布森】：率领第617“炸坝者”中队驾驶兰开斯特投放“跳弹”，成功炸毁德国鲁尔区大坝。'},
+  {id:'uk19',cat:'air',c:'英国',n:'“剑鱼”鱼雷轰炸机',t:'双翼鱼雷机',m:'plane',wiki:'Fairey_Swordfish',d:'看似过时的双翼帆布飞机，却因极低的失速与可靠性能创造了二战海空战史上最传奇的战果。',s:'【尤金·埃斯蒙德】：剑鱼飞行员投下鱼雷打坏德国俾斯麦号战列舰舵机，使其原地打转最终被击沉。'},
+  {id:'uk20',cat:'air',c:'英国',n:'“台风”战斗轰炸机',t:'对地攻击机',m:'plane',wiki:'Hawker_Typhoon',d:'诺曼底登陆后携带8枚60磅火箭弹低空巡猎，成为德军装甲部队与军列的空中死神。',s:'【第2战术航空军】：在法莱斯口袋战役中出动台风机群，彻底摧毁了数百辆逃窜的德军坦克与车辆。'},
+
+  // ---------- 🇯🇵 日本 (20款) ----------
+  {id:'jp1',cat:'land',c:'日本',n:'三八式步枪 (三八大盖)',t:'栓动步枪',m:'rifle',pt:'rifle',wiki:'Type_38_rifle',d:'6.5mm口径，枪身修长、后坐力极小、精度高且配装长刺刀强调白刃格斗。',s:'【有坂成章】：三八式设计者，该枪贯穿日本侵华及太平洋战争全过程。'},
+  {id:'jp2',cat:'land',c:'日本',n:'九九式步枪',t:'栓动步枪',m:'rifle',pt:'rifle',wiki:'Type_99_rifle',d:'为弥补三八式6.5mm杀伤力不足而换装7.7mm大口径，部分配备折叠单脚架与对空表尺。',s:'【硫磺岛日军守备队】：在硫磺岛坑道中依托九九式步枪对登陆美军造成重大伤亡。'},
+  {id:'jp3',cat:'land',c:'日本',n:'百式冲锋枪',t:'冲锋枪',m:'smg',pt:'smg',wiki:'Type_100_submachine_gun',d:'日本在二战中唯一正式量产的冲锋枪，采用8mm南部弹，产量极少主要配发海军伞兵。',s:'【巨港空降奇袭】：1942年日军陆军挺进部队携带百式冲锋枪伞降占领荷属东印度油田。'},
+  {id:'jp4',cat:'land',c:'日本',n:'南部十四年式 (王八盒子)',t:'半自动手枪',m:'pistol',pt:'pistol',wiki:'Nambu_pistol',d:'日本军官标准自卫手枪，因其枪套外形在中国被称为“王八盒子”，可靠性与威力均较差。',s:'【南部麒次郎】：被称为“日本勃朗宁”，但其设计的南部手枪在战场上常遭本国军官诟病。'},
+  {id:'jp5',cat:'land',c:'日本',n:'九二式重机枪',t:'重机枪',m:'mg',pt:'mg',wiki:'Type_92_heavy_machine_gun',d:'使用30发保弹板供弹，在固定阵地、岛屿碉堡防御中射声极具辨识度（被称为“啄木鸟”）。',s:'【太平洋岛屿守军】：在瓜岛、贝里琉等岛屿椰木掩体中用九二式交织火网阻击美军陆战队。'},
+  {id:'jp6',cat:'land',c:'日本',n:'八九式掷弹筒',t:'单兵便携迫击炮',m:'rocket',pt:'rocket',wiki:'Type_89_grenade_discharger',d:'重量极轻的单兵曲射武器，极擅长山地、丛林与反斜面作战，射程达600余米。',s:'【日军步兵班】：在中国山地与太平洋丛林战中，常以八九式掷弹筒精准压制敌方机枪阵地。'},
+  {id:'jp7',cat:'land',c:'日本',n:'九五式轻型坦克',t:'轻型坦克',m:'tank',wiki:'Type_95_Ha-Go_light_tank',d:'装备37mm小炮与薄装甲，在缺乏重武器的亚洲大陆颇具威慑，但在太平洋被美军一炮打穿。',s:'【马来亚战役】：山下奉文利用九五式轻坦轻便越过热带橡胶林与桥梁，奇袭新加坡。'},
+  {id:'jp8',cat:'land',c:'日本',n:'九七式中型坦克',t:'中型坦克',m:'tank',wiki:'Type_97_Chi-Ha_medium_tank',d:'日军二战主力坦克，早期装57mm短炮支援步兵，面对美军M4谢尔曼时完全处于碾压级劣势。',s:'【西竹一】：1932年奥运马术冠军，1945年任硫磺岛战车第26联队长，指挥埋入地下的九七式坦克顽抗美军。'},
+  {id:'jp9',cat:'land',c:'日本',n:'九二式步兵炮',t:'轻型伴随火炮',m:'artillery',wiki:'Type_92_battalion_gun',d:'极轻便的70mm直瞄/曲射炮，可拆解由骡马驮运翻越复杂山地，步兵大队主力支援火力。',s:'【百团大战敌后战场】：八路军曾多次缴获日军九二式步兵炮用于摧毁日伪军炮楼。'},
+  {id:'jp10',cat:'sea',c:'日本',n:'大和号战列舰',t:'超无畏战列舰',m:'ship',wiki:'Japanese_battleship_Yamato',d:'人类海军史上最大战列舰，9门460mm主炮，最终在冲绳特攻中被美军数百架舰载机击沉。',s:'【伊藤整一】：1945年率大和号执行有去无回的“菊水作战”，拒绝多余燃料，最终随舰沉没。'},
+  {id:'jp11',cat:'sea',c:'日本',n:'武藏号战列舰',t:'战列舰',m:'ship',wiki:'Japanese_battleship_Musashi',d:'大和号姊妹舰，1944年锡布延海战中承受了美军近20枚鱼雷和17枚炸弹才沉没，抗沉性惊人。',s:'【猪口敏平】：武藏号舰长，在全舰倾覆沉没时选择留在舰桥内与军舰共存亡。'},
+  {id:'jp12',cat:'sea',c:'日本',n:'赤城号航空母舰',t:'航空母舰',m:'carrier',wiki:'Japanese_aircraft_carrier_Akagi',d:'日本联合舰队第一航空战队旗舰，领衔偷袭珍珠港与印度洋作战，1942年中途岛被击沉。',s:'【南云忠一】：在赤城号舰桥指挥偷袭珍珠港大获全胜，半年后却在中途岛因换弹犹豫导致4航母全灭。'},
+  {id:'jp13',cat:'sea',c:'日本',n:'翔鹤级航空母舰',t:'大型航空母舰',m:'carrier',wiki:'Shōkaku-class_aircraft_carrier',d:'日本二战设计最均衡优秀的正规航母（翔鹤、瑞鹤），珊瑚海与圣克鲁斯海战主力。',s:'【小泽治三郎】：在马里亚纳及莱特湾海战中率瑞鹤号等残存航母充当诱饵，最终全军覆没。'},
+  {id:'jp14',cat:'sea',c:'日本',n:'阳炎级驱逐舰',t:'舰队驱逐舰',m:'ship',wiki:'Kagerō-class_destroyer',d:'装备威力恐怖且无航迹的“九三式氧气鱼雷”，专门在夜间对美军巡洋舰编队发动鱼雷突袭。',s:'【雪风号传奇】：阳炎级第8号舰雪风号历经数十场惨烈海战竟几乎毫发无伤，战后作为赔偿舰移交中国。'},
+  {id:'jp15',cat:'sea',c:'日本',n:'伊-400级潜艇',t:'水下潜艇航母',m:'sub',wiki:'I-400-class_submarine',d:'二战最大常规动力潜艇，水下机库可搭载3架“晴岚”水上轰炸机，企图秘密空袭巴拿马运河。',s:'【第1潜水队】：1945年正准备出发空袭美军泊地时日本宣布投降，战后被美军接收研究。'},
+  {id:'jp16',cat:'air',c:'日本',n:'零式舰载战斗机 (A6M)',t:'舰载战斗机',m:'plane',wiki:'Mitsubishi_A6M_Zero',d:'以极轻机身换取超长航程与惊人盘旋机动性，太平洋战初统治天空，后期因无装甲防护惨败。',s:'【坂井三郎】：日本王牌飞行员，在瓜岛空战头部中弹右眼失明仍驾驶零式奇迹飞行千余公里返航。'},
+  {id:'jp17',cat:'air',c:'日本',n:'Ki-84“疾风”战斗机',t:'陆军战斗机',m:'plane',wiki:'Nakajima_Ki-84',d:'日本二战综合性能最强陆军战斗机，速度与爬升不输美军野马，但受限于后期燃油与工艺质量。',s:'【飞行第47战队】：1945年在日本本土防空战中驾驶疾风频繁拦截美军B-29轰炸机群。'},
+  {id:'jp18',cat:'air',c:'日本',n:'九九式舰爆 (D3A)',t:'舰载俯冲轰炸机',m:'plane',wiki:'Aichi_D3A',d:'固定起落架的俯冲轰炸机，战初在珍珠港与印度洋创下极高投弹命中率，后期沦为神风特攻机。',s:'【江草隆繁】：日军俯冲轰炸王牌指挥官，印度洋海战率队创下88%命中率击沉英国两艘重巡。'},
+  {id:'jp19',cat:'air',c:'日本',n:'九七式舰攻 (B5N)',t:'舰载鱼雷轰炸机',m:'plane',wiki:'Nakajima_B5N',d:'偷袭珍珠港击沉美军战列舰列阵的核心主力，珊瑚海与中途岛海战中重创美军航母。',s:'【渊田美津雄】：驾驶九七式舰攻领衔偷袭珍珠港，发出著名的“虎！虎！虎！”奇袭成功电报。'},
+  {id:'jp20',cat:'air',c:'日本',n:'一式陆攻 (G4M)',t:'双发远程轰炸机',m:'bomber',wiki:'Mitsubishi_G4M',d:'航程惊人但油箱无自封防护极易起火，被美军戏称为“飞行打火机”。',s:'【山本五十六】：1943年4月联合舰队司令山本五十六乘一式陆攻巡视前线，遭美军P-38拦截击毙。'},
+
+  // ---------- 🇨🇳 中国 (20款) ----------
+  {id:'cn1',cat:'land',c:'中国',n:'汉阳造八八式步枪',t:'栓动步枪',m:'rifle',pt:'rifle',wiki:'Hanyang_88',d:'清末汉阳兵工厂仿德国M1888步枪，抗战初期国军与敌后抗日武装最普及的主力步枪。',s:'【平型关八路军】：115师官兵大量手持汉阳造在乔沟伏击日军坂垣师团辎重部队，大获全胜。'},
+  {id:'cn2',cat:'land',c:'中国',n:'中正式步枪',t:'制式栓动步枪',m:'rifle',pt:'rifle',wiki:'Chiang_Kai-shek_rifle',d:'国民政府以德国毛瑟标准型24式为蓝本定型的7.92mm制式步枪，短小精悍适合中国人体格。',s:'【淞沪会战中央军】：87、88师等德械整编师手持中正式步枪在上海四行仓库与巷战中血战日军。'},
+  {id:'cn3',cat:'land',c:'中国',n:'毛瑟 C96 驳壳枪',t:'冲锋手枪',m:'pistol',pt:'pistol',wiki:'Mauser_C96',d:'配装木质枪盒可抵肩连发，在缺乏冲锋枪的旧中国战场成为夜袭、敢死队与警卫最爱神器。',s:'【台儿庄敢死队】：抗战将士腰插20响快慢机驳壳枪、背负大刀，夜间摸入日军阵地近身肉搏。'},
+  {id:'cn4',cat:'land',c:'中国',n:'捷克式 ZB-26 轻机枪',t:'轻机枪',m:'mg',pt:'mg',wiki:'ZB_vz._26',d:'上方直插20发弹匣，精度奇高、耐恶劣尘土环境，抗战时期中国步兵班最可靠的火力支柱。',s:'【四行仓库八百壮士】：谢晋元团长率部依托捷克式轻机枪密集点射，四昼夜毙敌200余人。'},
+  {id:'cn5',cat:'land',c:'中国',n:'民二四式重机枪',t:'水冷重机枪',m:'mg',pt:'mg',wiki:'Type_24_heavy_machine_gun',d:'金陵兵工厂按德国MG08图纸精工仿制，持续射击能力极强，阻击日军密集冲锋的核心利器。',s:'【衡阳保卫战第十军】：方先觉率第十军依靠民二四式重机枪交叉火网死守衡阳孤城整整47天。'},
+  {id:'cn6',cat:'land',c:'中国',n:'汤姆逊冲锋枪 (远征军)',t:'冲锋枪',m:'smg',pt:'smg',wiki:'Thompson_submachine_gun',d:'除太原兵工厂早期仿制外，主要通过驼峰航线与租借法案装备中国驻印军与远征军。',s:'【新一军驻印军】：孙立人率部持美械汤姆逊冲锋枪在缅甸胡康河谷丛林战中横扫日军第18师团。'},
+  {id:'cn7',cat:'land',c:'中国',n:'抗战大刀',t:'冷兵器近战刀',m:'rifle',pt:'rifle',wiki:'Dadao',d:'在子弹匮乏年代，大刀成为中国军人夜间近战破袭日军刺刀方阵的标志性精神图腾。',s:'【喜峰口大刀队】：宋哲元第29军大刀队夜袭喜峰口砍杀日军数百人，催生名曲《大刀进行曲》。'},
+  {id:'cn8',cat:'land',c:'中国',n:'巩式木柄手榴弹',t:'单兵手榴弹',m:'rocket',pt:'rocket',wiki:'Model_24_grenade',d:'抗战时期各大小兵工厂及游击区土法造量产数千万枚，近战集束炸毁日军坦克与碉堡。',s:'【狼牙山五壮士】：打光子弹后将最后一颗手榴弹砸向日伪军，随后纵身跳崖谱写抗战绝唱。'},
+  {id:'cn9',cat:'land',c:'中国',n:'二〇式 82mm 迫击炮',t:'中型迫击炮',m:'artillery',wiki:'81_mm_mortars',d:'中国兵工仿制布朗德迫击炮之经典，高抛物线越过山头精准打击日军反斜面工事。',s:'【黄土岭伏击战】：八路军神炮手李二喜操作迫击炮四发命中指挥所，击毙日军“名将之花”阿部规秀中将。'},
+  {id:'cn10',cat:'land',c:'中国',n:'博福斯 75mm 山炮',t:'山地火炮',m:'artillery',wiki:'Bofors_75_mm_mountain_gun',d:'瑞典进口并仿制的优秀山炮，可拆解驮运翻越西南群山，是抗战国军炮兵主力。',s:'【昆仑关战役】：第5军炮兵依托博福斯山炮与重炮精准掩护步兵夺回昆仑关，击毙日军旅团长中村正雄。'},
+  {id:'cn11',cat:'land',c:'中国',n:'德造 37mm 战防炮',t:'反坦克炮',m:'artillery',wiki:'3.7_cm_Pak_36',d:'战前从德国大批进口的轻量反坦克炮，虽在欧洲打不动重坦，但在中国足够击穿所有日军坦克。',s:'【台儿庄战防炮连】：炮手在废墟近距离用37mm战防炮接连敲毁多辆日军九五式与八九式坦克。'},
+  {id:'cn12',cat:'land',c:'中国',n:'维克斯 6吨坦克',t:'轻型坦克',m:'tank',wiki:'Vickers_6-Ton',d:'战前向英国采购的先进轻型坦克，抗战初期组成中国第一支装甲兵团投入上海、南京保卫战。',s:'【装甲兵团战车连】：在南京雨花台及淞沪战场孤军掩护步兵撤退，多辆战车战至最后全部损毁。'},
+  {id:'cn13',cat:'land',c:'中国',n:'苏制 T-26 轻型坦克',t:'轻型坦克',m:'tank',wiki:'T-26',d:'抗战初期苏联援助的82辆45mm炮轻型坦克，装备机械化第200师，火力胜过同期日军坦克。',s:'【昆仑关第200师】：杜聿明指挥第200师T-26坦克编队沿公路强攻昆仑关，一举摧毁日军防线。'},
+  {id:'cn14',cat:'land',c:'中国',n:'M4A4 谢尔曼 (驻印军)',t:'中型坦克',m:'tank',wiki:'M4_Sherman',d:'1944年美军装备中国驻印军战车第1营，在缅北反攻中彻底以装甲碾压日军防线。',s:'【瓦鲁班大捷】：驻印军战车第1营驾驶谢尔曼与斯图亚特坦克直捣日军第18师团司令部，缴获关防大印。'},
+  {id:'cn15',cat:'sea',c:'中国',n:'宁海号轻巡洋舰',t:'轻巡洋舰',m:'ship',wiki:'Chinese_cruiser_Ning_Hai',d:'抗战前中国海军吨位最大的新锐主力军舰，装有6门140mm主炮与水上飞机。',s:'【江阴海战】：1937年宁海、平海两舰在长江江阴阻塞线面对日本海军几十架飞机轮番轰炸，血战至弹尽沉没。'},
+  {id:'cn16',cat:'sea',c:'中国',n:'逸仙号轻巡洋舰',t:'轻巡洋舰',m:'ship',wiki:'Chinese_cruiser_Yat_Sen',d:'江南造船所自行建造的主力炮舰，宁海、平海被击沉后接任海军旗舰继续死守长江。',s:'【江阴血战】：逸仙号击落2架日机后遭围攻重伤坐沉，战后日军将其捞起改用，1946年归还中国。'},
+  {id:'cn17',cat:'air',c:'中国',n:'霍克-3 双翼战斗机',t:'战斗轰炸机',m:'plane',wiki:'Curtiss_BF2C_Goshawk',d:'美国寇蒂斯公司生产，可收放起落架，1937年全面抗战爆发时中国空军主力。',s:'【814空战大捷】：高志航率第4大队驾驶霍克-3在杭州笕桥上空击落3架日机而我方无一损毁，创下6:0神话。'},
+  {id:'cn18',cat:'air',c:'中国',n:'苏制 伊-16 战斗机',t:'单翼战斗机',m:'plane',wiki:'Polikarpov_I-16',d:'短粗灵活的“苍蝇”，苏联抗战初期援华主力战机，速度与火力优于早期日军九六舰战。',s:'【武汉空战】：中国空军与苏联志愿航空队驾驶伊-16与日军血战长空，重创日机编队。'},
+  {id:'cn19',cat:'air',c:'中国',n:'P-40“战斧”战斗机',t:'战斗机',m:'plane',wiki:'Curtiss_P-40_Warhawk',d:'机头绘有凶猛“鲨鱼嘴”，俯冲速度极快且装甲厚实，彻底终结日军零式战机在中国天空的横行。',s:'【陈纳德与飞虎队】：率P-40机群在昆明与滇缅上空痛击日军机群，以极低战损打得日机不敢轻易来犯。'},
+  {id:'cn20',cat:'air',c:'中国',n:'B-25“米切尔”轰炸机',t:'中型轰炸机',m:'bomber',wiki:'North_American_B-25_Mitchell',d:'中美空军混合团主力轰炸机，重创日军长江运输船队、桥梁与机场后勤线。',s:'【1943年奇袭新竹机场】：中美混合团B-25超低空奔袭台湾日军新竹机场，一举炸毁地面42架日机。'}
 ];
 
+// ================= 3. 矢量兜底图标 (断网/无图时显示) =================
+function getSVG(m) {
+  const shapes = {
+    rifle: '<path d="M5 42 L25 42 L32 35 L95 35 L95 31 L30 31 L25 36 L5 38 Z" fill="#9ca3af"/><rect x="38" y="35" width="12" height="8" fill="#6b7280"/>',
+    smg: '<path d="M10 38 L28 38 L34 32 L85 32 L85 28 L32 28 L10 34 Z" fill="#9ca3af"/><rect x="48" y="32" width="6" height="18" fill="#6b7280"/>',
+    mg: '<path d="M15 35 L85 35 L85 30 L15 30 Z M25 35 L15 52 M65 35 L75 52" stroke="#9ca3af" stroke-width="4" fill="none"/>',
+    pistol: '<path d="M25 25 L70 25 L70 33 L42 33 L35 55 L23 55 L28 33 L25 33 Z" fill="#9ca3af"/>',
+    rocket: '<rect x="15" y="30" width="65" height="8" rx="2" fill="#9ca3af"/><polygon points="80,29 94,34 80,39" fill="#d97706"/>',
+    tank: '<rect x="15" y="38" width="70" height="16" rx="5" fill="#6b7280"/><rect x="30" y="26" width="32" height="12" rx="2" fill="#9ca3af"/><line x1="62" y1="31" x2="94" y2="31" stroke="#d1d5db" stroke-width="4"/>',
+    artillery: '<line x1="15" y1="45" x2="88" y2="25" stroke="#9ca3af" stroke-width="5"/><circle cx="42" cy="46" r="10" stroke="#d1d5db" stroke-width="3" fill="none"/>',
+    missile: '<path d="M45 10 L55 10 L55 52 L45 52 Z" fill="#d1d5db"/><polygon points="45,10 50,2 55,10" fill="#ef4444"/><polygon points="40,52 45,42 45,52" fill="#6b7280"/><polygon points="60,52 55,42 55,52" fill="#6b7280"/>',
+    ship: '<polygon points="10,45 90,45 80,55 18,55" fill="#64748b"/><rect x="32" y="33" width="28" height="12" fill="#94a3b8"/><line x1="20" y1="40" x2="32" y2="37" stroke="#cbd5e1" stroke-width="3"/>',
+    carrier: '<polygon points="10,45 92,45 86,55 15,55" fill="#64748b"/><rect x="8" y="40" width="85" height="5" fill="#94a3b8"/><rect x="60" y="28" width="12" height="12" fill="#cbd5e1"/>',
+    sub: '<ellipse cx="50" cy="42" rx="40" ry="9" fill="#475569"/><rect x="44" y="26" width="12" height="10" fill="#64748b"/>',
+    plane: '<path d="M12 36 L88 36 L80 42 L20 42 Z" fill="#9ca3af"/><polygon points="40,36 55,14 62,36" fill="#d1d5db"/><polygon points="12,36 18,22 24,36" fill="#6b7280"/>',
+    bomber: '<path d="M10 35 L90 35 L82 43 L18 43 Z" fill="#9ca3af"/><polygon points="35,35 55,10 66,35" fill="#d1d5db"/><circle cx="48" cy="30" r="3" fill="#4b5563"/>'
+  };
+  return `<svg viewBox="0 0 100 65" class="w-24 h-16 opacity-70">${shapes[m] || shapes.rifle}</svg>`;
+}
+
+// ================= 4. 维基百科真实历史照片异步加载器 =================
+const imgCache = {};
+function loadWikiPhoto(wikiTitle, imgEl, fallbackEl) {
+  if (!wikiTitle) return;
+  if (imgCache[wikiTitle]) {
+    imgEl.src = imgCache[wikiTitle];
+    imgEl.classList.remove('hidden');
+    if (fallbackEl) fallbackEl.classList.add('hidden');
+    return;
+  }
+  fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${wikiTitle}`)
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if (data && data.thumbnail && data.thumbnail.source) {
+        imgCache[wikiTitle] = data.thumbnail.source;
+        imgEl.src = data.thumbnail.source;
+        imgEl.onload = () => {
+          imgEl.classList.remove('hidden');
+          if (fallbackEl) fallbackEl.classList.add('hidden');
+        };
+      }
+    }).catch(() => {});
+}
+
+// ================= 5. 页面切换、筛选与列表渲染 =================
 let currentPage = 'land';
 let currentCountry = 'all';
 let currentWeapon = null;
 
-// ================= 2. 页面切换与筛选逻辑 =================
 function switchPage(page) {
   currentPage = page;
   ['land', 'sea', 'air', 'peace'].forEach(p => {
@@ -253,7 +408,6 @@ function switchPage(page) {
   activeBtn.className = page === 'peace' ? 'py-5 peace-active transition' : 'py-5 tab-active transition';
 
   const audio = document.getElementById('peace-audio');
-
   if (page === 'peace') {
     document.getElementById('weapons-page').classList.add('hidden');
     document.getElementById('peace-page').classList.remove('hidden');
@@ -266,7 +420,7 @@ function switchPage(page) {
     document.getElementById('peace-page').classList.add('hidden');
     document.getElementById('weapons-page').classList.remove('hidden');
     audio.pause();
-    const titles = { land: '陆战兵器 (步枪 / 坦克 / 导弹)', sea: '海战巨兽 (战列舰 / 潜艇)', air: '空中雄鹰 (战斗机 / 轰炸机)' };
+    const titles = { land: '陆战兵器 (步枪 / 机枪 / 坦克 / 火炮 / 导弹)', sea: '海战巨兽 (战列舰 / 航母 / 巡洋舰 / 潜艇)', air: '空中雄鹰 (战斗机 / 强击机 / 轰炸机)' };
     document.getElementById('page-title').innerText = titles[page];
     renderGrid();
   }
@@ -288,34 +442,46 @@ function filterCountry(c, btnEl) {
   document.querySelectorAll('.country-btn').forEach(b => {
     b.className = 'country-btn px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-xs';
   });
-  if (btnEl) {
-    btnEl.className = 'country-btn px-3 py-1.5 rounded bg-amber-600 text-white text-xs';
-  }
+  if (btnEl) btnEl.className = 'country-btn px-3 py-1.5 rounded bg-amber-600 text-white text-xs';
   renderGrid();
 }
 
 function renderGrid() {
   const grid = document.getElementById('weapon-grid');
-  const list = WEAPONS.filter(w => w.category === currentPage && (currentCountry === 'all' || w.country === currentCountry));
+  const list = W.filter(w => w.cat === currentPage && (currentCountry === 'all' || w.c === currentCountry));
+  document.getElementById('weapon-count').innerText = list.length;
+
   grid.innerHTML = list.map(w => `
-    <div onclick="openModal('${w.id}')" class="bg-gray-900 border border-gray-800 hover:border-amber-500/70 rounded-xl p-5 cursor-pointer transition group flex flex-col justify-between">
+    <div onclick="openModal('${w.id}')" class="bg-gray-900 border border-gray-800 hover:border-amber-500/70 rounded-xl overflow-hidden cursor-pointer transition group flex flex-col justify-between">
       <div>
-        <div class="flex justify-between items-center text-xs mb-2">
-          <span class="px-2 py-0.5 rounded bg-gray-800 text-gray-300">${w.country}</span>
-          <span class="${w.canDisassemble ? 'text-amber-400' : 'text-sky-400'}">${w.canDisassemble ? '🔧 3D旋转 + 可手动拆解' : '🔄 3D全景旋转'}</span>
+        <!-- 图片区域 (先显示SVG，联网自动替换真实历史照片) -->
+        <div class="h-36 bg-gray-950 flex items-center justify-center relative overflow-hidden border-b border-gray-800">
+          <img id="img-${w.id}" class="w-full h-full object-cover hidden group-hover:scale-105 transition duration-300" alt="${w.n}">
+          <div id="svg-${w.id}" class="flex items-center justify-center">${getSVG(w.m)}</div>
+          <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/70 text-[11px] text-gray-200 border border-gray-700">${w.c}</span>
+          <span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-black/70 text-[11px] ${w.pt ? 'text-amber-400' : 'text-sky-400'}">${w.pt ? '🔧 可拆解' : '🔄 3D全景'}</span>
         </div>
-        <h3 class="text-lg font-bold text-white group-hover:text-amber-400 transition">${w.name}</h3>
-        <p class="text-xs text-gray-500 mb-3">${w.type}</p>
-        <p class="text-sm text-gray-400 line-clamp-2">${w.desc}</p>
+        <div class="p-4">
+          <h3 class="text-base font-bold text-white group-hover:text-amber-400 transition truncate">${w.n}</h3>
+          <p class="text-xs text-gray-500 mb-2">${w.t}</p>
+          <p class="text-xs text-gray-400 line-clamp-2 leading-relaxed">${w.d}</p>
+        </div>
       </div>
-      <div class="mt-4 pt-3 border-t border-gray-800 text-xs text-amber-500 font-medium flex items-center justify-between">
-        <span>进入 3D 交互与事迹详情</span><span>→</span>
+      <div class="px-4 py-2.5 bg-gray-950/50 border-t border-gray-800/80 text-[11px] text-amber-500 font-medium flex items-center justify-between">
+        <span>点击查看3D模型与事迹</span><span>→</span>
       </div>
     </div>
-  `).join('') || '<p class="text-gray-500 col-span-3 py-12 text-center">该分类下暂无示例装备</p>';
+  `).join('') || '<p class="text-gray-500 col-span-4 py-12 text-center">该分类下暂无装备</p>';
+
+  // 触发异步照片加载
+  list.forEach(w => {
+    const imgEl = document.getElementById(`img-${w.id}`);
+    const svgEl = document.getElementById(`svg-${w.id}`);
+    if (imgEl) loadWikiPhoto(w.wiki, imgEl, svgEl);
+  });
 }
 
-// ================= 3. Three.js 3D 渲染与手动拆解引擎 =================
+// ================= 6. Three.js 3D 渲染与手动拆解引擎 =================
 let scene, camera, renderer, controls, weaponGroup;
 let threeInitialized = false;
 let partMeshes = [];
@@ -339,7 +505,7 @@ function initThree() {
     controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
     const dirLight = new THREE.DirectionalLight(0xffeedd, 1);
     dirLight.position.set(5, 8, 5);
     scene.add(dirLight);
@@ -364,69 +530,77 @@ function initThree() {
   }
 }
 
-function buildDemoModel(weapon) {
+function buildDemoModel(w) {
   if (weaponGroup) scene.remove(weaponGroup);
   weaponGroup = new THREE.Group();
   partMeshes = [];
 
-  if (weapon.modelType === 'rifle') {
-    const addPart = (id, geo, color, pos, rotZ) => {
-      const mat = new THREE.MeshStandardMaterial({ color, metalness: 0.4, roughness: 0.5 });
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(pos[0], pos[1], pos[2]);
-      if (rotZ) mesh.rotation.z = rotZ;
-      mesh.userData = { id: id, basePos: new THREE.Vector3(pos[0], pos[1], pos[2]), origColor: color };
-      weaponGroup.add(mesh);
-      partMeshes.push(mesh);
-    };
-    addPart('stock', new THREE.BoxGeometry(2.8, 0.45, 0.35), 0x6b3e26, [-0.5, -0.1, 0], 0);
-    addPart('barrel', new THREE.CylinderGeometry(0.08, 0.1, 3.2, 16), 0x4b5563, [1.0, 0.2, 0], Math.PI / 2);
+  const addPart = (id, geo, color, pos, rotZ) => {
+    const mat = new THREE.MeshStandardMaterial({ color, metalness: 0.4, roughness: 0.5 });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(pos[0], pos[1], pos[2]);
+    if (rotZ) mesh.rotation.z = rotZ;
+    mesh.userData = { id: id, basePos: new THREE.Vector3(pos[0], pos[1], pos[2]), origColor: color };
+    weaponGroup.add(mesh);
+    if (w.pt) partMeshes.push(mesh);
+  };
+
+  if (w.m === 'rifle' || w.m === 'smg' || w.m === 'mg') {
+    addPart('stock', new THREE.BoxGeometry(2.6, 0.4, 0.32), 0x6b3e26, [-0.5, -0.1, 0], 0);
+    addPart('barrel', new THREE.CylinderGeometry(0.08, 0.1, 3.0, 16), 0x4b5563, [1.0, 0.2, 0], Math.PI / 2);
     addPart('bolt', new THREE.BoxGeometry(0.7, 0.22, 0.25), 0x9ca3af, [-0.2, 0.25, 0], 0);
-    addPart('magazine', new THREE.BoxGeometry(0.5, 0.45, 0.22), 0x374151, [0.1, -0.45, 0], 0);
-    addPart('sight', new THREE.CylinderGeometry(0.09, 0.09, 0.9, 12), 0x1f2937, [-0.1, 0.55, 0], Math.PI / 2);
-  } else if (weapon.modelType === 'tank') {
-    const hull = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.8, 2.0), new THREE.MeshStandardMaterial({ color: 0x4b5320 }));
-    const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.9, 0.6, 8), new THREE.MeshStandardMaterial({ color: 0x555d2b }));
-    turret.position.y = 0.7;
-    const gun = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 2.6, 12), new THREE.MeshStandardMaterial({ color: 0x333333 }));
-    gun.rotation.z = Math.PI / 2;
-    gun.position.set(1.6, 0.7, 0);
-    weaponGroup.add(hull, turret, gun);
-  } else if (weapon.modelType === 'plane') {
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.15, 3.6, 12), new THREE.MeshStandardMaterial({ color: 0x6b7280 }));
-    body.rotation.z = Math.PI / 2;
-    const wing = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 4.2), new THREE.MeshStandardMaterial({ color: 0x4b5563 }));
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.7, 0.08), new THREE.MeshStandardMaterial({ color: 0x4b5563 }));
-    tail.position.set(-1.6, 0.35, 0);
-    weaponGroup.add(body, wing, tail);
-  } else if (weapon.modelType === 'sub' || weapon.modelType === 'ship') {
-    const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.35, 4.8, 16), new THREE.MeshStandardMaterial({ color: 0x334155 }));
-    hull.rotation.z = Math.PI / 2;
-    const tower = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.65, 0.4), new THREE.MeshStandardMaterial({ color: 0x475569 }));
-    tower.position.set(0.2, 0.55, 0);
-    weaponGroup.add(hull, tower);
-  } else if (weapon.modelType === 'missile') {
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.35, 3.6, 16), new THREE.MeshStandardMaterial({ color: 0xd1d5db }));
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.3, 1.0, 16), new THREE.MeshStandardMaterial({ color: 0x111827 }));
-    cone.position.y = 2.3;
-    weaponGroup.add(body, cone);
+    addPart('magazine', new THREE.BoxGeometry(0.45, 0.55, 0.22), 0x374151, [0.1, -0.45, 0], 0);
+    addPart('sight', new THREE.CylinderGeometry(0.08, 0.08, 0.8, 12), 0x1f2937, [-0.1, 0.55, 0], Math.PI / 2);
+  } else if (w.m === 'pistol') {
+    addPart('stock', new THREE.BoxGeometry(0.55, 1.1, 0.25), 0x5c3a21, [-0.4, -0.45, 0], -0.2);
+    addPart('barrel', new THREE.CylinderGeometry(0.08, 0.08, 1.4, 16), 0x4b5563, [0.3, 0.15, 0], Math.PI / 2);
+    addPart('bolt', new THREE.BoxGeometry(1.5, 0.3, 0.28), 0x374151, [0.1, 0.2, 0], 0);
+    addPart('magazine', new THREE.BoxGeometry(0.4, 1.0, 0.18), 0x9ca3af, [-0.42, -0.5, 0], -0.2);
+    addPart('sight', new THREE.BoxGeometry(0.2, 0.12, 0.15), 0x1f2937, [-0.4, 0.4, 0], 0);
+  } else if (w.m === 'rocket') {
+    addPart('barrel', new THREE.CylinderGeometry(0.18, 0.18, 3.4, 16), 0x4b5320, [0, 0, 0], Math.PI / 2);
+    addPart('magazine', new THREE.ConeGeometry(0.26, 0.8, 16), 0x991b1b, [2.0, 0, 0], -Math.PI / 2);
+    addPart('bolt', new THREE.BoxGeometry(0.4, 0.45, 0.2), 0x374151, [-0.3, -0.3, 0], 0);
+    addPart('sight', new THREE.BoxGeometry(0.2, 0.35, 0.1), 0x1f2937, [0.5, 0.3, 0.2], 0);
+  } else if (w.m === 'tank') {
+    addPart('t1', new THREE.BoxGeometry(3.2, 0.8, 2.0), 0x4b5320, [0, 0, 0], 0);
+    addPart('t2', new THREE.CylinderGeometry(0.8, 0.9, 0.6, 8), 0x555d2b, [0, 0.7, 0], 0);
+    addPart('t3', new THREE.CylinderGeometry(0.1, 0.12, 2.6, 12), 0x333333, [1.6, 0.7, 0], Math.PI / 2);
+  } else if (w.m === 'artillery') {
+    addPart('a1', new THREE.CylinderGeometry(0.1, 0.15, 3.2, 12), 0x4b5563, [0.5, 0.3, 0], Math.PI / 2.4);
+    addPart('a2', new THREE.CylinderGeometry(0.6, 0.6, 0.2, 16), 0x1f2937, [0, -0.4, 0.7], 0);
+    addPart('a3', new THREE.CylinderGeometry(0.6, 0.6, 0.2, 16), 0x1f2937, [0, -0.4, -0.7], 0);
+  } else if (w.m === 'plane' || w.m === 'bomber') {
+    const scale = w.m === 'bomber' ? 1.3 : 1.0;
+    addPart('p1', new THREE.CylinderGeometry(0.25 * scale, 0.15, 3.8 * scale, 12), 0x6b7280, [0, 0, 0], Math.PI / 2);
+    addPart('p2', new THREE.BoxGeometry(0.95 * scale, 0.08, 4.4 * scale), 0x4b5563, [0, 0, 0], 0);
+    addPart('p3', new THREE.BoxGeometry(0.5, 0.7, 0.08), 0x4b5563, [-1.7 * scale, 0.35, 0], 0);
+  } else if (w.m === 'carrier') {
+    addPart('c1', new THREE.BoxGeometry(4.8, 0.5, 1.3), 0x334155, [0, -0.2, 0], 0);
+    addPart('c2', new THREE.BoxGeometry(5.0, 0.12, 1.5), 0x475569, [0, 0.1, 0], 0);
+    addPart('c3', new THREE.BoxGeometry(0.7, 0.65, 0.35), 0x64748b, [0.3, 0.45, 0.45], 0);
+  } else if (w.m === 'sub' || w.m === 'ship') {
+    addPart('s1', new THREE.CylinderGeometry(0.45, 0.35, 4.8, 16), 0x334155, [0, 0, 0], Math.PI / 2);
+    addPart('s2', new THREE.BoxGeometry(1.1, 0.65, 0.45), 0x475569, [0.2, 0.55, 0], 0);
+  } else if (w.m === 'missile') {
+    addPart('m1', new THREE.CylinderGeometry(0.3, 0.35, 3.4, 16), 0xd1d5db, [0, -0.2, 0], 0);
+    addPart('m2', new THREE.ConeGeometry(0.3, 1.0, 16), 0x111827, [0, 2.0, 0], 0);
   }
   scene.add(weaponGroup);
 }
 
 function onExplodeChange(val) {
   document.getElementById('explode-pct').innerText = val + '%';
+  if (!currentWeapon || !currentWeapon.pt) return;
   const t = val / 100;
+  const partsDef = PART_TEMPLATES[currentWeapon.pt];
   partMeshes.forEach(mesh => {
-    const partDef = currentWeapon.parts.find(p => p.id === mesh.userData.id);
-    if (partDef) {
-      const ox = partDef.explodeOffset[0];
-      const oy = partDef.explodeOffset[1];
-      const oz = partDef.explodeOffset[2];
+    const pDef = partsDef.find(p => p.id === mesh.userData.id);
+    if (pDef) {
       mesh.position.set(
-        mesh.userData.basePos.x + ox * t,
-        mesh.userData.basePos.y + oy * t,
-        mesh.userData.basePos.z + oz * t
+        mesh.userData.basePos.x + pDef.offset[0] * t,
+        mesh.userData.basePos.y + pDef.offset[1] * t,
+        mesh.userData.basePos.z + pDef.offset[2] * t
       );
     }
   });
@@ -438,7 +612,7 @@ function setExplode(val) {
 }
 
 function onCanvasClick(e) {
-  if (!currentWeapon || !currentWeapon.canDisassemble) return;
+  if (!currentWeapon || !currentWeapon.pt) return;
   const rect = renderer.domElement.getBoundingClientRect();
   mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
   mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -448,36 +622,46 @@ function onCanvasClick(e) {
 }
 
 function selectPart(partId) {
+  if (!currentWeapon || !currentWeapon.pt) return;
   partMeshes.forEach(m => {
     m.material.color.setHex(m.userData.id === partId ? 0xf59e0b : m.userData.origColor);
   });
-  const partDef = currentWeapon.parts.find(p => p.id === partId);
-  if (partDef) {
+  const pDef = PART_TEMPLATES[currentWeapon.pt].find(p => p.id === partId);
+  if (pDef) {
     document.getElementById('part-info-box').classList.remove('hidden');
-    document.getElementById('part-name').innerText = partDef.name;
-    document.getElementById('part-desc').innerText = partDef.desc;
+    document.getElementById('part-name').innerText = pDef.name;
+    document.getElementById('part-desc').innerText = pDef.desc;
   }
 }
 
-// ================= 4. 详情弹窗开关 =================
+// ================= 7. 详情弹窗开关 =================
 function openModal(id) {
-  currentWeapon = WEAPONS.find(w => w.id === id);
+  currentWeapon = W.find(w => w.id === id);
   document.getElementById('detail-modal').classList.remove('hidden');
-  document.getElementById('modal-badge').innerText = `${currentWeapon.country} · ${currentWeapon.type}`;
-  document.getElementById('modal-title').innerText = currentWeapon.name;
-  document.getElementById('modal-desc').innerText = currentWeapon.desc;
-  document.getElementById('modal-story').innerText = currentWeapon.story;
+  document.getElementById('modal-badge').innerText = `${currentWeapon.c} · ${currentWeapon.t}`;
+  document.getElementById('modal-title').innerText = currentWeapon.n;
+  document.getElementById('modal-desc').innerText = currentWeapon.d;
+  document.getElementById('modal-story').innerText = currentWeapon.s;
   document.getElementById('part-info-box').classList.add('hidden');
+
+  // 弹窗图片展示
+  const mImg = document.getElementById('modal-img');
+  const mSvg = document.getElementById('modal-svg-fallback');
+  mImg.classList.add('hidden');
+  mSvg.classList.remove('hidden');
+  mSvg.innerHTML = getSVG(currentWeapon.m);
+  loadWikiPhoto(currentWeapon.wiki, mImg, mSvg);
 
   const disCtrl = document.getElementById('disassembly-controls');
   const partListWrap = document.getElementById('part-list-wrapper');
 
-  if (currentWeapon.canDisassemble) {
+  if (currentWeapon.pt) {
     disCtrl.classList.remove('hidden');
     partListWrap.classList.remove('hidden');
     document.getElementById('click-hint').innerText = '点击3D零件查看构造';
-    document.getElementById('part-buttons').innerHTML = currentWeapon.parts.map(p =>
-      `<button onclick="selectPart('${p.id}')" class="px-2.5 py-1 rounded bg-gray-800 hover:bg-amber-600 text-xs text-gray-200 transition">${p.name.split(' ')[0]}</button>`
+    const partsDef = PART_TEMPLATES[currentWeapon.pt];
+    document.getElementById('part-buttons').innerHTML = partsDef.map(p =>
+      `<button onclick="selectPart('${p.id}')" class="px-2.5 py-1 rounded bg-gray-800 hover:bg-amber-600 text-xs text-gray-200 transition">${p.name}</button>`
     ).join('');
   } else {
     disCtrl.classList.add('hidden');
